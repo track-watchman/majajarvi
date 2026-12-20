@@ -13,7 +13,78 @@ const discordUrl = "DISCORD_KUTSU_LINKKI_TÄHÄN";
       name="description"
       content="Epävirallinen harrastajien tietosivusto Toyota Gazoo Racingin testiradasta Majajärvellä Jyväskylän seudulla."
     />
-    <style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="badge">Epävirallinen harrastajasivu</div>
+      <h1>Majajärvi Testirata</h1>
+      <p class="lead">
+        Koonnos julkisista tiedoista ja harrastajien havainnoista Toyota Gazoo
+        Racingin yksityisestä testiradasta Jyväskylän seudulla.
+      </p>
+      <nav class="quick-nav" aria-label="Sivun osiot">
+        <a href="#tietoja">Tietoa radasta</a>
+        <a href="#kalenteri">Ajokalenteri</a>
+        <a href="#yhteiso">Discord</a>
+        <a href="#vastuu">Vastuuvapaus</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="card" id="tietoja">
+        <h2>Tietoa radasta</h2>
+        <p>
+          Majajärven testirata sijaitsee Jyväskylän ja Laukaan rajaseudulla
+          (Leppäveden läheisyydessä). Kyseessä on yksityinen testialue, jota
+          käyttää Toyota Gazoo Racing World Rally Team — ei julkinen
+          kilparata.
+        </p>
+      </section>
+
+      <section class="card" id="kalenteri">
+        <h2>Ajokalenteri</h2>
+        <p>
+          Merkinnät perustuvat epävirallisiin havaintoihin ja julkisiin
+          uutisiin, eivät viralliseen Toyota-aikatauluun. Upotettu kalenteri
+          lisätään tähän myöhemmin.
+        </p>
+      </section>
+
+      <section class="card" id="yhteiso">
+        <h2>Yhteisö</h2>
+        <p>
+          Liity Discord-palvelimelle keskustelemaan ja jakamaan havaintoja
+          vastuullisesti.
+        </p>
+        <a
+          class="button"
+          href={discordUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Liity Discordiin
+        </a>
+      </section>
+    </main>
+
+    <section class="notice" id="vastuu" aria-label="Vastuuvapauslauseke">
+      <h2>Vastuuvapaus ja huomautus</h2>
+      <p>
+        Tämä sivusto on epävirallinen eikä ole sidoksissa Toyota Motor
+        Corporationiin tai Toyota Gazoo Racingiin. Sivuston tekijä ja ylläpitäjä
+        eivät ota minkäänlaista vastuuta tietojen oikeellisuudesta,
+        ajantasaisuudesta, mahdollisista virheistä tai katkosten aiheuttamista
+        haitoista.
+      </p>
+      <p>
+        Tekijä ei vastaa myöskään kävijöiden toiminnasta, liikennejärjestelyistä,
+        sakkojen tai muiden seuraamusten syntymisestä eikä ulkopuolisten
+        linkkien (kuten Discordin) sisällöstä. Pysy aina julkisilla alueilla,
+        kunnioita kieltomerkkejä, yksityisyyttä ja paikallisia asukkaita.
+      </p>
+    </section>
+
+    <style is:global>
       :root {
         --bg: #f4f6f8;
         --surface: #ffffff;
@@ -21,7 +92,6 @@ const discordUrl = "DISCORD_KUTSU_LINKKI_TÄHÄN";
         --muted: #52606d;
         --border: #d9e2ec;
         --accent: #d9232e;
-        --accent-hover: #b51b24;
         --discord: #5865f2;
         --discord-hover: #4752c4;
       }
@@ -89,11 +159,46 @@ const discordUrl = "DISCORD_KUTSU_LINKKI_TÄHÄN";
         background: rgba(255, 255, 255, 0.12);
       }
 
-      nav.quick-nav a:hover {
-        background: rgba(255, 255, 255, 0.22);
-      }
-
       main {
         display: grid;
         gap: 1.25rem;
       }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.5rem;
+      }
+
+      h2 {
+        font-size: 1.25rem;
+        margin: 0 0 0.6rem;
+      }
+
+      .button {
+        display: inline-block;
+        background: var(--discord);
+        color: #fff;
+        padding: 0.75rem 1.35rem;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        margin-top: 0.5rem;
+      }
+
+      .button:hover {
+        background: var(--discord-hover);
+      }
+
+      .notice {
+        background: #fff8e7;
+        border: 1px solid #f0c36d;
+        border-left: 5px solid var(--accent);
+        border-radius: 12px;
+        padding: 1.25rem 1.4rem;
+        margin-top: 1.5rem;
+      }
+    </style>
+  </body>
+</html>
