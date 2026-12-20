@@ -1,83 +1,99 @@
 ---
 // src/pages/index.astro
+const discordUrl = "DISCORD_KUTSU_LINKKI_TÄHÄN";
 ---
 
+<!doctype html>
 <html lang="fi">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Majajärvi Testirata</title>
+    <title>Majajärvi Testirata — Epävirallinen tietosivusto</title>
+    <meta
+      name="description"
+      content="Epävirallinen harrastajien tietosivusto Toyota Gazoo Racingin testiradasta Majajärvellä Jyväskylän seudulla."
+    />
     <style>
+      :root {
+        --bg: #f4f6f8;
+        --surface: #ffffff;
+        --text: #182026;
+        --muted: #52606d;
+        --border: #d9e2ec;
+        --accent: #d9232e;
+        --accent-hover: #b51b24;
+        --discord: #5865f2;
+        --discord-hover: #4752c4;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
       body {
-        font-family: system-ui, -apple-system, sans-serif;
-        max-width: 800px;
-        margin: 40px auto;
-        padding: 0 20px;
-        line-height: 1.6;
-        color: #222;
-        background: #f8f9fa;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 2rem 1.25rem 3.5rem;
+        line-height: 1.65;
+        color: var(--text);
+        background: var(--bg);
       }
-      h1 {
-        font-size: 2rem;
-        margin-bottom: 0.5rem;
-      }
-      .card {
-        background: white;
-        padding: 1.5rem;
-        border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+
+      header.hero {
+        background: linear-gradient(135deg, #101820 0%, #243b53 100%);
+        color: #fff;
+        padding: 2rem;
+        border-radius: 16px;
         margin-bottom: 1.5rem;
       }
-      .button {
+
+      .badge {
         display: inline-block;
-        background: #5865F2;
-        color: white;
-        padding: 12px 24px;
-        border-radius: 8px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        margin-bottom: 0.75rem;
+      }
+
+      h1 {
+        font-size: clamp(1.75rem, 4vw, 2.4rem);
+        line-height: 1.2;
+        margin: 0 0 0.5rem;
+      }
+
+      .lead {
+        margin: 0;
+        color: #d9e2ec;
+        max-width: 60ch;
+      }
+
+      nav.quick-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1.25rem;
+      }
+
+      nav.quick-nav a {
+        color: #fff;
         text-decoration: none;
-        font-weight: 600;
-        margin-top: 10px;
-      }
-      .button:hover {
-        background: #4752c4;
-      }
-      .disclaimer {
         font-size: 0.9rem;
-        color: #666;
-        border-left: 4px solid #ccc;
-        padding-left: 1rem;
-        margin-top: 2rem;
+        padding: 0.4rem 0.8rem;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.12);
       }
-    </style>
-  </head>
-  <body>
-    <h1>Majajärvi Testirata</h1>
-    <p>Epävirallinen tietosivusto Toyota Gazoo Racingin testiradasta</p>
 
-    <div class="card">
-      <h2>Tietoa radasta</h2>
-      <p>
-        Majajärven testirata sijaitsee Jyväskylän ja Laukaan rajalla. 
-        Rata on yksityinen testialue, jota käyttää Toyota Gazoo Racing World Rally Team.
-      </p>
-    </div>
+      nav.quick-nav a:hover {
+        background: rgba(255, 255, 255, 0.22);
+      }
 
-    <div class="card">
-      <h2>Yhteisö</h2>
-      <p>Liity Discord-palvelimelle keskustelemaan ja jakamaan havaintoja.</p>
-      <a class="button" href="DISCORD_KUTSU_LINKKI_TÄHÄN" target="_blank">
-        Liity Discordiin
-      </a>
-    </div>
-
-    <div class="card">
-      <h2>Ajokalenteri</h2>
-      <p>Tänne tulee myöhemmin upotettu kalenteri havainnoista.</p>
-    </div>
-
-    <div class="disclaimer">
-      <strong>Huomio:</strong> Tämä sivusto on epävirallinen. Rata on yksityinen testialue. 
-      Pysy aina julkisilla alueilla ja kunnioita kieltomerkkejä sekä paikallisia asukkaita.
-    </div>
-  </body>
-</html>
+      main {
+        display: grid;
+        gap: 1.25rem;
+      }
