@@ -1,0 +1,206 @@
+---
+import { calendarConfig } from "../data/siteConfig";
+import { translations } from "../data/siteContent";
+
+const fi = translations.fi;
+const hasEmbed = calendarConfig.sourceMode === "embed" && Boolean(calendarConfig.embedUrl);
+const hasLink = calendarConfig.sourceMode === "link" && Boolean(calendarConfig.shareUrl);
+const hasFeed = calendarConfig.sourceMode === "feed" && Boolean(calendarConfig.feedUrl);
+---
+
+<section class="section-wrap content-section" aria-labelledby="calendar-view-title">
+  <h2 id="calendar-view-title" data-i18n="calendar.viewTitle">{fi["calendar.viewTitle"]}</h2>
+  {hasEmbed ? (
+    <div class="calendar-embed">
+      <iframe
+        src={calendarConfig.embedUrl}
+        title={fi["calendar.embedTitle"]}
+        data-i18n-title="calendar.embedTitle"
+        loading="lazy"
+        referrerpolicy="no-referrer"
+      ></iframe>
+    </div>
+  ) : hasLink ? (
+    <a class="action-link" href={calendarConfig.shareUrl} target="_blank" rel="noopener noreferrer" data-i18n="calendar.openSource">
+      {fi["calendar.openSource"]}
+    </a>
+  ) : hasFeed ? (
+    <div class="calendar-feed" id="calendar-feed" data-feed-url={calendarConfig.feedUrl}>
+      <p class="empty-state" data-calendar-feed-status data-i18n="calendar.feedLoading">{fi["calendar.feedLoading"]}</p>
+      <ul class="entry-list" data-calendar-feed-items></ul>
+    </div>
+  ) : (
+    <p class="empty-state" data-i18n="calendar.manualNote">{fi["calendar.manualNote"]}</p>
+  )}
+
+  {calendarConfig.shareUrl && !hasLink && !hasEmbed && (
+    <p class="calendar-share-link">
+      <a href={calendarConfig.shareUrl} target="_blank" rel="noopener noreferrer" data-i18n="calendar.openSource">{fi["calendar.openSource"]}</a>
+    </p>
+  )}
+</section>
+
+{hasFeed && (
+  <script>
+    import { translations, type Language } from "../data/siteContent";
+
+    type FeedEvent = {
+      date: string;
+      title: string;
+      titleFi?: string;
+      titleEn?: string;
+      description?: string;
+      descriptionFi?: string;
+      descriptionEn?: string;
+    };
+
+    const root = document.querySelector<HTMLElement>("#calendar-feed");
+    const status = root?.querySelector<HTMLElement>("[data-calendar-feed-status]");
+    const list = root?.querySelector<HTMLUListElement>("[data-calendar-feed-items]");
+
+    function decodeIcsText(value: string) {
+      return value
+        .replace(/\\n/gi, "\n")
+        .replace(/\\,/g, ",")
+        .replace(/\\;/g, ";")
+        .replace(/\\\\/g, "\\");
+    }
+
+    function isoDate(value: string) {
+      const match = value.match(/^(\d{4})-?(\d{2})-?(\d{2})/);
+      return match ? `${match[1]}-${match[2]}-${match[3]}` : "";
+    }
+
+    function parseIcs(text: string): FeedEvent[] {
+      const lines = text.replace(/\r?\n[ \t]/g, "").split(/\r?\n/);
+      const events: FeedEvent[] = [];
+      let properties: Record<string, string> | null = null;
+
+      for (const line of lines) {
+        if (line === "BEGIN:VEVENT") {
+          properties = {};
+          continue;
+        }
+        if (line === "END:VEVENT" && properties) {
+          const dateProperty = properties.DTSTART ?? "";
+          const dateValue = dateProperty.split(":").slice(1).join(":");
+          const date = isoDate(dateValue);
+          const title = decodeIcsText(properties.SUMMARY ?? "");
+          const description = decodeIcsText(properties.DESCRIPTION ?? "");
+          if (date && title) events.push({ date, title, description });
+          properties = null;
+          continue;
+        }
+        if (!properties) continue;
+
+        const separator = line.indexOf(":");
+        if (separator < 0) continue;
+        const key = line.slice(0, separator).split(";")[0].toUpperCase();
+        if (key === "DTSTART" || key === "SUMMARY" || key === "DESCRIPTION") {
+          properties[key] = line.slice(separator + 1);
+        }
+      }
+      return events;
+    }
+
+    function isFeedEvent(value: unknown): value is FeedEvent {
+      if (!value || typeof value !== "object") return false;
+      const item = value as Record<string, unknown>;
+      return typeof item.date === "string" && typeof item.title === "string";
+    }
+
+    function renderEvents(events: FeedEvent[]) {
+      if (!list || !status) return;
+      list.replaceChildren();
+      const language: Language = document.documentElement.lang === "en" ? "en" : "fi";
+      const sorted = events
+        .filter((item) => isoDate(item.date) && (item.titleFi || item.titleEn || item.title))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      if (sorted.length === 0) {
+        status.dataset.i18n = "calendar.feedEmpty";
+        status.textContent = translations[language]["calendar.feedEmpty"];
+        return;
+      }
+
+      delete status.dataset.i18n;
+      status.textContent = "";
+      sorted.forEach((item) => {
+        const itemDate = isoDate(item.date);
+        const article = document.createElement("li");
+        article.className = "entry-card";
+        const date = document.createElement("time");
+        date.className = "entry-date";
+        date.dateTime = itemDate;
+        date.textContent = new Intl.DateTimeFormat(language, { dateStyle: "long" })
+          .format(new Date(`${itemDate}T12:00:00`));
+
+        const title = document.createElement("h3");
+        title.dataset.localeFi = item.titleFi ?? item.title;
+        title.dataset.localeEn = item.titleEn ?? item.title;
+        title.textContent = language === "en" ? title.dataset.localeEn ?? "" : title.dataset.localeFi ?? "";
+
+        article.append(date, title);
+        const summaryFi = item.descriptionFi ?? item.description;
+        const summaryEn = item.descriptionEn ?? item.description;
+        if (summaryFi || summaryEn) {
+          const summary = document.createElement("p");
+          summary.dataset.localeFi = summaryFi ?? "";
+          summary.dataset.localeEn = summaryEn ?? summaryFi ?? "";
+          summary.textContent = language === "en" ? summary.dataset.localeEn : summary.dataset.localeFi;
+          article.append(summary);
+        }
+        list.append(article);
+      });
+    }
+
+    async function loadFeed() {
+      if (!root || !status) return;
+      const feedUrl = root.dataset.feedUrl;
+      const language: Language = document.documentElement.lang === "en" ? "en" : "fi";
+      if (!feedUrl) return;
+
+      try {
+        const url = new URL(feedUrl);
+        if (url.protocol !== "https:") throw new Error("Calendar feed URL must use HTTPS.");
+
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`Calendar feed request failed: ${response.status}`);
+        const body = await response.text();
+        const contentType = response.headers.get("content-type") ?? "";
+        let events: FeedEvent[];
+
+        if (contentType.includes("text/calendar") || body.includes("BEGIN:VCALENDAR")) {
+          events = parseIcs(body);
+        } else {
+          const json: unknown = JSON.parse(body);
+          if (!Array.isArray(json) || !json.every(isFeedEvent)) throw new Error("Calendar feed JSON has an invalid format.");
+          events = json;
+        }
+        renderEvents(events);
+      } catch {
+        const currentLanguage: Language = document.documentElement.lang === "en" ? "en" : "fi";
+        status.dataset.i18n = "calendar.feedError";
+        status.textContent = translations[currentLanguage]["calendar.feedError"];
+        status.classList.add("is-error");
+      }
+    }
+
+    document.addEventListener("site-language-change", (event) => {
+      const detail = (event as CustomEvent<{ language?: Language }>).detail;
+      const language = detail?.language === "en" ? "en" : "fi";
+      if (list) {
+        list.querySelectorAll<HTMLElement>("[data-locale-fi][data-locale-en]").forEach((element) => {
+          element.textContent = language === "en" ? element.dataset.localeEn ?? "" : element.dataset.localeFi ?? "";
+        });
+        list.querySelectorAll("time[datetime]").forEach((element) => {
+          const date = element.getAttribute("datetime");
+          if (date) element.textContent = new Intl.DateTimeFormat(language, { dateStyle: "long" })
+            .format(new Date(`${date}T12:00:00`));
+        });
+      }
+    });
+
+    loadFeed();
+  </script>
+)}

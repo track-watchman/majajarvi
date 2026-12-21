@@ -1,0 +1,27 @@
+---
+import CalendarReportForm from "../components/CalendarReportForm.astro";
+import CalendarSource from "../components/CalendarSource.astro";
+import ObservationCalendar from "../components/ObservationCalendar.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { translations } from "../data/siteContent";
+import { calendarConfig } from "../data/siteConfig";
+
+const fi = translations.fi;
+const hasExternalCalendar =
+  (calendarConfig.sourceMode === "embed" && Boolean(calendarConfig.embedUrl)) ||
+  (calendarConfig.sourceMode === "link" && Boolean(calendarConfig.shareUrl)) ||
+  (calendarConfig.sourceMode === "feed" && Boolean(calendarConfig.feedUrl));
+---
+
+<SiteLayout titleKey="meta.calendarTitle" descriptionKey="meta.calendarDescription">
+  <section class="page-hero section-wrap" aria-labelledby="calendar-title">
+    <p class="eyebrow" data-i18n="calendar.kicker">{fi["calendar.kicker"]}</p>
+    <h1 id="calendar-title" data-i18n="calendar.title">{fi["calendar.title"]}</h1>
+    <p class="page-lead" data-i18n="calendar.lead">{fi["calendar.lead"]}</p>
+  </section>
+
+  <ObservationCalendar />
+  {hasExternalCalendar && <CalendarSource />}
+
+  <CalendarReportForm />
+</SiteLayout>

@@ -1,0 +1,70 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { translations } from "../data/siteContent";
+import { newsItems, observations } from "../data/updates";
+
+const fi = translations.fi;
+const latestNewsItems = [...newsItems].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+const latestObservations = [...observations].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+---
+
+<SiteLayout titleKey="meta.newsTitle" descriptionKey="meta.newsDescription">
+  <section class="page-hero section-wrap" aria-labelledby="news-title">
+    <p class="eyebrow" data-i18n="news.kicker">{fi["news.kicker"]}</p>
+    <h1 id="news-title" data-i18n="news.title">{fi["news.title"]}</h1>
+    <p class="page-lead" data-i18n="news.lead">{fi["news.lead"]}</p>
+  </section>
+
+  <section class="section-wrap content-section" aria-labelledby="news-items-title">
+    <h2 id="news-items-title" data-i18n="news.itemsTitle">{fi["news.itemsTitle"]}</h2>
+    {latestNewsItems.length > 0 ? (
+      <ul class="entry-list">
+        {latestNewsItems.map((item) => (
+          <li class="entry-card">
+            <time class="entry-date" datetime={item.date}>{item.date}</time>
+            <h4 data-locale-fi={item.title.fi} data-locale-en={item.title.en}>{item.title.fi}</h4>
+            <p data-locale-fi={item.summary.fi} data-locale-en={item.summary.en}>{item.summary.fi}</p>
+            {item.sourceUrl && (
+              <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer">
+                <span data-i18n="news.source">{fi["news.source"]}</span> <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="empty-state" data-i18n="news.itemsEmpty">{fi["news.itemsEmpty"]}</p>
+    )}
+  </section>
+
+  <section class="section-wrap content-section" aria-labelledby="observations-title">
+    <h2 id="observations-title" data-i18n="news.observationsTitle">{fi["news.observationsTitle"]}</h2>
+    {latestObservations.length > 0 ? (
+      <ul class="entry-list">
+        {latestObservations.map((observation) => (
+          <li class="entry-card">
+            <time class="entry-date" datetime={observation.date}>{observation.date}</time>
+            <h4 data-locale-fi={observation.title.fi} data-locale-en={observation.title.en}>{observation.title.fi}</h4>
+            <p data-locale-fi={observation.summary.fi} data-locale-en={observation.summary.en}>{observation.summary.fi}</p>
+            {observation.sourceUrl && (
+              <a href={observation.sourceUrl} target="_blank" rel="noopener noreferrer">
+                <span data-i18n="news.source">{fi["news.source"]}</span> <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="empty-state" data-i18n="news.observationsEmpty">{fi["news.observationsEmpty"]}</p>
+    )}
+  </section>
+
+  <section class="section-wrap content-section" aria-labelledby="sources-title">
+    <h2 id="sources-title" data-i18n="news.sourcesTitle">{fi["news.sourcesTitle"]}</h2>
+    <ul class="source-list">
+      <li><a href="https://yle.fi/a/74-20247775" target="_blank" rel="noopener noreferrer" data-i18n="news.sourceYle">{fi["news.sourceYle"]}</a></li>
+      <li><a href="https://www.wrc.com/en/news/more-than-a-new-home-toyota-s-long-term-commitment-to-wrc" target="_blank" rel="noopener noreferrer" data-i18n="news.sourceWrc">{fi["news.sourceWrc"]}</a></li>
+      <li><a href="https://www.toyota.fi/toyota-way/toyota-gazoo-racing/toyotan-rallitallille-uusi-testirata-ja-teknologiakeskus" target="_blank" rel="noopener noreferrer" data-i18n="news.sourceToyota">{fi["news.sourceToyota"]}</a></li>
+    </ul>
+  </section>
+</SiteLayout>

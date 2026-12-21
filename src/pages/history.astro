@@ -1,0 +1,34 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { translations } from "../data/siteContent";
+
+const fi = translations.fi;
+---
+
+<SiteLayout titleKey="meta.historyTitle" descriptionKey="meta.historyDescription">
+  <section class="page-hero section-wrap" aria-labelledby="history-title">
+    <p class="eyebrow" data-i18n="history.kicker">{fi["history.kicker"]}</p>
+    <h1 id="history-title" data-i18n="history.title">{fi["history.title"]}</h1>
+    <p class="page-lead" data-i18n="history.lead">{fi["history.lead"]}</p>
+  </section>
+
+  <section class="section-wrap content-section" aria-labelledby="history-overview-title">
+    <h2 id="history-overview-title" data-i18n="history.overviewTitle">{fi["history.overviewTitle"]}</h2>
+    <p data-i18n="history.overview">{fi["history.overview"]}</p>
+
+    <h3 data-i18n="history.trackTitle">{fi["history.trackTitle"]}</h3>
+    <ul class="fact-list">
+      <li data-i18n="history.trackAsphalt">{fi["history.trackAsphalt"]}</li>
+      <li data-i18n="history.trackGravel">{fi["history.trackGravel"]}</li>
+      <li data-i18n="history.trackBuilding">{fi["history.trackBuilding"]}</li>
+    </ul>
+
+    <h3 data-i18n="history.siteTitle">{fi["history.siteTitle"]}</h3>
+    <p class="text-card" data-i18n="history.site">{fi["history.site"]}</p>
+  </section>
+</SiteLayout>
+
+<style>
+  .fact-list { display: grid; gap: 0.6rem; margin: 0.8rem 0 0; padding-left: 1.25rem; color: var(--muted); }
+  .fact-list li { padding-left: 0.25rem; }
+</style>

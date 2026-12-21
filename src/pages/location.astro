@@ -1,0 +1,80 @@
+---
+import AreaMap from "../components/AreaMap.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { translations } from "../data/siteContent";
+
+const fi = translations.fi;
+---
+
+<SiteLayout titleKey="meta.locationTitle" descriptionKey="meta.locationDescription">
+  <section class="page-hero section-wrap" aria-labelledby="location-title">
+    <p class="eyebrow" data-i18n="location.kicker">{fi["location.kicker"]}</p>
+    <h1 id="location-title" data-i18n="location.title">{fi["location.title"]}</h1>
+    <p class="page-lead" data-i18n="location.lead">{fi["location.lead"]}</p>
+  </section>
+
+  <section class="section-wrap content-section" aria-labelledby="location-map-title">
+    <h2 id="location-map-title" data-i18n="location.mapTitle">{fi["location.mapTitle"]}</h2>
+    <div class="coordinate-row" aria-label={fi["location.coordinates"]} data-i18n-aria-label="location.coordinates">
+      <div class="coordinate">
+        <span class="coordinate-label" data-i18n="location.latitude">{fi["location.latitude"]}</span>
+        <span class="coordinate-value">62.354434</span>
+      </div>
+      <div class="coordinate">
+        <span class="coordinate-label" data-i18n="location.longitude">{fi["location.longitude"]}</span>
+        <span class="coordinate-value">25.830445</span>
+      </div>
+    </div>
+    <AreaMap />
+  </section>
+
+  <section class="section-wrap content-section" aria-labelledby="location-permit-title">
+    <h2 id="location-permit-title" data-i18n="location.permitTitle">{fi["location.permitTitle"]}</h2>
+    <p data-i18n="location.permitLead">{fi["location.permitLead"]}</p>
+    <dl class="permit-grid">
+      <div class="permit-condition">
+        <dt data-i18n="location.permitWeekdaysLabel">{fi["location.permitWeekdaysLabel"]}</dt>
+        <dd data-i18n="location.permitWeekdays">{fi["location.permitWeekdays"]}</dd>
+      </div>
+      <div class="permit-condition">
+        <dt data-i18n="location.permitSaturdayLabel">{fi["location.permitSaturdayLabel"]}</dt>
+        <dd data-i18n="location.permitSaturday">{fi["location.permitSaturday"]}</dd>
+      </div>
+      <div class="permit-condition">
+        <dt data-i18n="location.permitSundayLabel">{fi["location.permitSundayLabel"]}</dt>
+        <dd data-i18n="location.permitSunday">{fi["location.permitSunday"]}</dd>
+      </div>
+      <div class="permit-condition is-prohibited">
+        <dt data-i18n="location.permitHolidaysLabel">{fi["location.permitHolidaysLabel"]}</dt>
+        <dd data-i18n="location.permitHolidays">{fi["location.permitHolidays"]}</dd>
+      </div>
+      <div class="permit-condition">
+        <dt data-i18n="location.permitSeasonLabel">{fi["location.permitSeasonLabel"]}</dt>
+        <dd data-i18n="location.permitSeason">{fi["location.permitSeason"]}</dd>
+      </div>
+      <div class="permit-condition">
+        <dt data-i18n="location.permitVehiclesLabel">{fi["location.permitVehiclesLabel"]}</dt>
+        <dd data-i18n="location.permitVehicles">{fi["location.permitVehicles"]}</dd>
+      </div>
+      <div class="permit-condition">
+        <dt data-i18n="location.permitUsersLabel">{fi["location.permitUsersLabel"]}</dt>
+        <dd data-i18n="location.permitUsers">{fi["location.permitUsers"]}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="section-wrap content-section" aria-labelledby="location-etiquette-title">
+    <h2 id="location-etiquette-title" data-i18n="location.etiquetteTitle">{fi["location.etiquetteTitle"]}</h2>
+    <p class="text-card" data-i18n="location.etiquette">{fi["location.etiquette"]}</p>
+    <h3 data-i18n="location.viewingTitle">{fi["location.viewingTitle"]}</h3>
+    <p data-i18n="location.viewing">{fi["location.viewing"]}</p>
+  </section>
+</SiteLayout>
+
+<style>
+  .permit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.75rem; margin: 1rem 0 0; }
+  .permit-condition { min-width: 0; border: 1px solid var(--line); border-left: 3px solid var(--accent); padding: 1rem; background: var(--surface); }
+  .permit-condition dt { color: var(--muted); font-size: 0.82rem; font-weight: 700; }
+  .permit-condition dd { margin: 0.35rem 0 0; color: var(--text); line-height: 1.55; }
+  .permit-condition.is-prohibited { border-color: var(--accent); background: rgb(226 59 50 / 10%); }
+</style>

@@ -1,0 +1,24 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { translations } from "../data/siteContent";
+
+const fi = translations.fi;
+---
+
+<SiteLayout titleKey="meta.legalTitle" descriptionKey="meta.legalDescription">
+  <section class="page-hero section-wrap" aria-labelledby="legal-title">
+    <p class="eyebrow" data-i18n="legal.kicker">{fi["legal.kicker"]}</p>
+    <h1 id="legal-title" data-i18n="legal.title">{fi["legal.title"]}</h1>
+  </section>
+
+  <section class="section-wrap content-section" id="copyright" aria-labelledby="copyright-title">
+    <h2 id="copyright-title" data-i18n="legal.copyrightTitle">{fi["legal.copyrightTitle"]}</h2>
+    <p class="legal-warning" data-i18n="legal.copyright">{fi["legal.copyright"]}</p>
+    <p data-i18n="legal.mapCopyright">{fi["legal.mapCopyright"]}</p>
+  </section>
+
+  <section class="section-wrap content-section" id="disclaimer" aria-labelledby="disclaimer-title">
+    <h2 id="disclaimer-title" data-i18n="legal.disclaimerTitle">{fi["legal.disclaimerTitle"]}</h2>
+    <p data-i18n="legal.disclaimer">{fi["legal.disclaimer"]}</p>
+  </section>
+</SiteLayout>

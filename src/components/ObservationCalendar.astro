@@ -1,0 +1,469 @@
+---
+import { translations } from "../data/siteContent";
+
+const fi = translations.fi;
+---
+
+<section class="section-wrap content-section observation-calendar" data-observation-calendar aria-labelledby="calendar-view-title">
+  <h2 id="calendar-view-title" data-i18n="calendar.viewTitle">{fi["calendar.viewTitle"]}</h2>
+
+  <div class="calendar-toolbar">
+    <div class="calendar-view-switch" role="group" aria-label={fi["calendar.controlsLabel"]} data-i18n-aria-label="calendar.controlsLabel">
+      <button type="button" class="calendar-control-button is-active" data-calendar-view="month" aria-pressed="true" data-i18n="calendar.monthView">{fi["calendar.monthView"]}</button>
+      <button type="button" class="calendar-control-button" data-calendar-view="year" aria-pressed="false" data-i18n="calendar.yearView">{fi["calendar.yearView"]}</button>
+    </div>
+
+    <div class="calendar-period-controls">
+      <button type="button" class="calendar-control-button calendar-arrow" data-calendar-action="previous" aria-label={fi["calendar.previousPeriod"]} data-i18n-aria-label="calendar.previousPeriod">‹</button>
+      <h3 class="calendar-period-title" data-calendar-period aria-live="polite"></h3>
+      <button type="button" class="calendar-control-button calendar-arrow" data-calendar-action="next" aria-label={fi["calendar.nextPeriod"]} data-i18n-aria-label="calendar.nextPeriod">›</button>
+      <button type="button" class="calendar-control-button calendar-today" data-calendar-action="today" data-i18n="calendar.today">{fi["calendar.today"]}</button>
+    </div>
+  </div>
+
+  <div class="calendar-legend" aria-labelledby="calendar-legend-title">
+    <h3 id="calendar-legend-title" data-i18n="calendar.legendTitle">{fi["calendar.legendTitle"]}</h3>
+    <ul>
+      <li><span class="calendar-legend-swatch is-confirmed" aria-hidden="true"></span><span data-i18n="calendar.legendConfirmed">{fi["calendar.legendConfirmed"]}</span></li>
+      <li><span class="calendar-legend-swatch is-estimate" aria-hidden="true"></span><span data-i18n="calendar.legendEstimate">{fi["calendar.legendEstimate"]}</span></li>
+      <li><span class="calendar-legend-swatch is-unlikely" aria-hidden="true"></span><span data-i18n="calendar.legendUnlikely">{fi["calendar.legendUnlikely"]}</span></li>
+    </ul>
+  </div>
+
+  <div class="calendar-month-view" data-calendar-month-view>
+    <div class="calendar-weekdays" data-calendar-weekdays aria-hidden="true"></div>
+    <div class="calendar-day-grid" data-calendar-days></div>
+  </div>
+  <div class="calendar-year-grid" data-calendar-year-view hidden></div>
+
+  <aside class="calendar-details" data-calendar-details aria-live="polite" aria-labelledby="calendar-detail-title">
+    <h3 id="calendar-detail-title" data-i18n="calendar.detailTitle">{fi["calendar.detailTitle"]}</h3>
+    <p class="calendar-detail-date" data-calendar-detail-date></p>
+    <h4 class="calendar-detail-event" data-calendar-detail-event hidden></h4>
+    <p class="calendar-detail-status">
+      <strong data-i18n="calendar.statusLabel">{fi["calendar.statusLabel"]}:</strong>
+      <span class="calendar-status-badge" data-calendar-detail-status></span>
+    </p>
+    <p class="calendar-detail-note" data-calendar-detail-note></p>
+    <a class="calendar-detail-source" data-calendar-detail-source target="_blank" rel="noopener noreferrer" hidden>
+      <span data-i18n="calendar.sourceLabel">{fi["calendar.sourceLabel"]}</span> <span aria-hidden="true">↗</span>
+    </a>
+  </aside>
+
+  <p class="calendar-disclaimer legal-warning" data-i18n="calendar.disclaimer">{fi["calendar.disclaimer"]}</p>
+</section>
+
+<script>
+  import { calendarEntries } from "../data/updates";
+  import { translations, type Language } from "../data/siteContent";
+
+  type EntryStatus = "confirmed" | "estimate" | "unlikely";
+  type CalendarInfo = {
+    status: EntryStatus;
+    title: string;
+    note: string;
+    sourceUrl?: string;
+  };
+
+  const root = document.querySelector<HTMLElement>("[data-observation-calendar]");
+  const monthView = root?.querySelector<HTMLElement>("[data-calendar-month-view]");
+  const yearView = root?.querySelector<HTMLElement>("[data-calendar-year-view]");
+  const periodTitle = root?.querySelector<HTMLElement>("[data-calendar-period]");
+  const weekdays = root?.querySelector<HTMLElement>("[data-calendar-weekdays]");
+  const monthDays = root?.querySelector<HTMLElement>("[data-calendar-days]");
+  const detailDate = root?.querySelector<HTMLElement>("[data-calendar-detail-date]");
+  const detailEvent = root?.querySelector<HTMLElement>("[data-calendar-detail-event]");
+  const detailStatus = root?.querySelector<HTMLElement>("[data-calendar-detail-status]");
+  const detailNote = root?.querySelector<HTMLElement>("[data-calendar-detail-note]");
+  const detailSource = root?.querySelector<HTMLAnchorElement>("[data-calendar-detail-source]");
+
+  if (root && monthView && yearView && periodTitle && weekdays && monthDays && detailDate && detailEvent && detailStatus && detailNote && detailSource) {
+    const holidaySourceUrl = "https://almanakka.helsinki.fi/";
+    const holidayCache = new Map<number, Map<string, CalendarInfo>>();
+    const state = {
+      view: "month" as "month" | "year",
+      viewedMonth: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+      selectedDate: toDateKey(new Date())
+    };
+
+    function currentLanguage(): Language {
+      return document.documentElement.lang === "en" ? "en" : "fi";
+    }
+
+    function locale(): string {
+      return currentLanguage() === "en" ? "en-GB" : "fi-FI";
+    }
+
+    function toDateKey(date: Date): string {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function dateFromKey(value: string): Date {
+      const [year, month, day] = value.split("-").map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    function shiftDate(date: Date, days: number): Date {
+      const shifted = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      shifted.setDate(shifted.getDate() + days);
+      return shifted;
+    }
+
+    function easterSunday(year: number): Date {
+      const a = year % 19;
+      const b = Math.floor(year / 100);
+      const c = year % 100;
+      const d = Math.floor(b / 4);
+      const e = b % 4;
+      const f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4);
+      const k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31);
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(year, month - 1, day);
+    }
+
+    function holidaysForYear(year: number): Map<string, CalendarInfo> {
+      const cached = holidayCache.get(year);
+      if (cached) return cached;
+
+      const language = currentLanguage();
+      const holidays = new Map<string, CalendarInfo>();
+      const addHoliday = (date: Date, titleFi: string, titleEn: string) => {
+        holidays.set(toDateKey(date), {
+          status: "unlikely",
+          title: language === "en" ? titleEn : titleFi,
+          note: translations[language]["calendar.holidayNote"],
+          sourceUrl: holidaySourceUrl
+        });
+      };
+
+      addHoliday(new Date(year, 0, 1), "Uudenvuodenpäivä", "New Year's Day");
+      addHoliday(new Date(year, 0, 6), "Loppiainen", "Epiphany");
+      const easter = easterSunday(year);
+      addHoliday(shiftDate(easter, -2), "Pitkäperjantai", "Good Friday");
+      addHoliday(easter, "Pääsiäispäivä", "Easter Sunday");
+      addHoliday(shiftDate(easter, 1), "2. pääsiäispäivä", "Easter Monday");
+      addHoliday(shiftDate(easter, 39), "Helatorstai", "Ascension Day");
+      addHoliday(shiftDate(easter, 49), "Helluntaipäivä", "Pentecost");
+      addHoliday(new Date(year, 4, 1), "Vappu", "May Day");
+
+      for (let day = 20; day <= 26; day += 1) {
+        const midsummerDay = new Date(year, 5, day);
+        if (midsummerDay.getDay() === 6) {
+          addHoliday(shiftDate(midsummerDay, -1), "Juhannusaatto", "Midsummer Eve");
+          addHoliday(midsummerDay, "Juhannuspäivä", "Midsummer Day");
+          break;
+        }
+      }
+
+      for (let day = 31; day <= 37; day += 1) {
+        const allSaintsDay = new Date(year, 9, day);
+        if (allSaintsDay.getDay() === 6) {
+          addHoliday(allSaintsDay, "Pyhäinpäivä", "All Saints' Day");
+          break;
+        }
+      }
+
+      addHoliday(new Date(year, 11, 6), "Itsenäisyyspäivä", "Independence Day");
+      addHoliday(new Date(year, 11, 24), "Jouluaatto", "Christmas Eve");
+      addHoliday(new Date(year, 11, 25), "Joulupäivä", "Christmas Day");
+      addHoliday(new Date(year, 11, 26), "Tapaninpäivä", "Boxing Day");
+
+      holidayCache.set(year, holidays);
+      return holidays;
+    }
+
+    function infoForDate(dateKey: string): CalendarInfo | undefined {
+      const entry = calendarEntries.find((item) => item.date <= dateKey && (item.endDate ?? item.date) >= dateKey);
+      const language = currentLanguage();
+      if (entry) {
+        return {
+          status: entry.status,
+          title: entry.title[language],
+          note: entry.note?.[language] ?? translations[language]["calendar.noEntryNote"],
+          sourceUrl: entry.sourceUrl
+        };
+      }
+      const date = dateFromKey(dateKey);
+      const holiday = holidaysForYear(date.getFullYear()).get(dateKey);
+      if (holiday) return holiday;
+      if (date.getDay() === 0 || date.getDay() === 6) {
+        return {
+          status: "unlikely",
+          title: translations[language]["calendar.weekendTitle"],
+          note: translations[language]["calendar.weekendNote"]
+        };
+      }
+      return undefined;
+    }
+
+    function statusText(status: EntryStatus | undefined): string {
+      const language = currentLanguage();
+      if (status === "confirmed") return translations[language]["calendar.statusConfirmed"];
+      if (status === "estimate") return translations[language]["calendar.statusEstimate"];
+      if (status === "unlikely") return translations[language]["calendar.statusUnlikely"];
+      return translations[language]["calendar.statusNone"];
+    }
+
+    function formatDate(date: Date, options: Intl.DateTimeFormatOptions): string {
+      return new Intl.DateTimeFormat(locale(), options).format(date);
+    }
+
+    function buildDayButton(date: Date, currentMonth: number, mini = false): HTMLButtonElement {
+      const dateKey = toDateKey(date);
+      const info = infoForDate(dateKey);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "calendar-day";
+      if (date.getDay() === 0 || date.getDay() === 6) button.classList.add("is-weekend");
+      if (date.getMonth() !== currentMonth) button.classList.add("is-outside-month");
+      if (mini) button.classList.add("is-mini-day");
+      if (info) button.classList.add(`is-${info.status}`);
+      if (dateKey === state.selectedDate) button.classList.add("is-selected");
+      button.textContent = String(date.getDate());
+      button.dataset.calendarDate = dateKey;
+      button.setAttribute("aria-pressed", String(dateKey === state.selectedDate));
+      button.setAttribute("aria-label", `${formatDate(date, { dateStyle: "full" })}, ${statusText(info?.status)}`);
+      return button;
+    }
+
+    function renderWeekdays(container: HTMLElement, mini = false): void {
+      container.replaceChildren();
+      const monday = new Date(2024, 0, 1);
+      for (let day = 0; day < 7; day += 1) {
+        const label = document.createElement("span");
+        label.textContent = formatDate(shiftDate(monday, day), { weekday: mini ? "narrow" : "short" });
+        container.append(label);
+      }
+    }
+
+    function renderMonthView(): void {
+      const year = state.viewedMonth.getFullYear();
+      const month = state.viewedMonth.getMonth();
+      periodTitle.textContent = formatDate(state.viewedMonth, { month: "long", year: "numeric" });
+      renderWeekdays(weekdays);
+      monthDays.replaceChildren();
+
+      const firstDay = new Date(year, month, 1);
+      const mondayOffset = (firstDay.getDay() + 6) % 7;
+      const gridStart = shiftDate(firstDay, -mondayOffset);
+      for (let index = 0; index < 42; index += 1) {
+        monthDays.append(buildDayButton(shiftDate(gridStart, index), month));
+      }
+    }
+
+    function renderYearView(): void {
+      const year = state.viewedMonth.getFullYear();
+      periodTitle.textContent = String(year);
+      yearView.replaceChildren();
+      const language = currentLanguage();
+
+      for (let month = 0; month < 12; month += 1) {
+        const card = document.createElement("section");
+        card.className = "calendar-mini-month";
+
+        const heading = document.createElement("h3");
+        const monthButton = document.createElement("button");
+        monthButton.type = "button";
+        monthButton.className = "calendar-mini-month-button";
+        monthButton.dataset.calendarAction = "show-month";
+        monthButton.dataset.calendarMonth = String(month);
+        monthButton.textContent = new Intl.DateTimeFormat(locale(), { month: "long" }).format(new Date(year, month, 1));
+        monthButton.setAttribute("aria-label", `${monthButton.textContent} ${year}, ${translations[language]["calendar.yearMonthView"]}`);
+        heading.append(monthButton);
+        card.append(heading);
+
+        const weekLabels = document.createElement("div");
+        weekLabels.className = "calendar-mini-weekdays";
+        renderWeekdays(weekLabels, true);
+        card.append(weekLabels);
+
+        const days = document.createElement("div");
+        days.className = "calendar-mini-days";
+        const dayCount = new Date(year, month + 1, 0).getDate();
+        const mondayOffset = (new Date(year, month, 1).getDay() + 6) % 7;
+        for (let empty = 0; empty < mondayOffset; empty += 1) {
+          const placeholder = document.createElement("span");
+          placeholder.setAttribute("aria-hidden", "true");
+          days.append(placeholder);
+        }
+        for (let day = 1; day <= dayCount; day += 1) {
+          days.append(buildDayButton(new Date(year, month, day), month, true));
+        }
+        card.append(days);
+        yearView.append(card);
+      }
+    }
+
+    function renderDetails(): void {
+      const language = currentLanguage();
+      const selectedDate = dateFromKey(state.selectedDate);
+      const info = infoForDate(state.selectedDate);
+      detailDate.textContent = formatDate(selectedDate, { dateStyle: "full" });
+      detailEvent.textContent = info?.title ?? "";
+      detailEvent.hidden = !info;
+      detailStatus.textContent = statusText(info?.status);
+      detailStatus.className = `calendar-status-badge${info ? ` is-${info.status}` : ""}`;
+      detailNote.textContent = info?.note ?? translations[language]["calendar.noEntryNote"];
+      if (info?.sourceUrl) {
+        detailSource.href = info.sourceUrl;
+        detailSource.hidden = false;
+      } else {
+        detailSource.removeAttribute("href");
+        detailSource.hidden = true;
+      }
+    }
+
+    function render(): void {
+      const isYearView = state.view === "year";
+      monthView.hidden = isYearView;
+      yearView.hidden = !isYearView;
+      root.querySelectorAll<HTMLButtonElement>("[data-calendar-view]").forEach((button) => {
+        const active = button.dataset.calendarView === state.view;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+      if (isYearView) renderYearView();
+      else renderMonthView();
+      renderDetails();
+    }
+
+    root.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest<HTMLButtonElement>("button");
+      if (!button || !root.contains(button)) return;
+
+      const action = button.dataset.calendarAction;
+      if (action === "previous" || action === "next") {
+        const offset = action === "previous" ? -1 : 1;
+        state.viewedMonth = state.view === "year"
+          ? new Date(state.viewedMonth.getFullYear() + offset, state.viewedMonth.getMonth(), 1)
+          : new Date(state.viewedMonth.getFullYear(), state.viewedMonth.getMonth() + offset, 1);
+        render();
+        return;
+      }
+      if (action === "today") {
+        const today = new Date();
+        state.viewedMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        state.selectedDate = toDateKey(today);
+        state.view = "month";
+        render();
+        return;
+      }
+      if (action === "show-month") {
+        state.viewedMonth = new Date(state.viewedMonth.getFullYear(), Number(button.dataset.calendarMonth), 1);
+        state.view = "month";
+        render();
+        return;
+      }
+
+      const dateKey = button.dataset.calendarDate;
+      if (dateKey) {
+        state.selectedDate = dateKey;
+        const selectedDate = dateFromKey(dateKey);
+        state.viewedMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+        state.view = "month";
+        render();
+      }
+    });
+
+    root.querySelectorAll<HTMLButtonElement>("[data-calendar-view]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const view = button.dataset.calendarView;
+        if (view === "month" || view === "year") {
+          state.view = view;
+          render();
+        }
+      });
+    });
+
+    document.addEventListener("site-language-change", () => {
+      holidayCache.clear();
+      render();
+    });
+
+    render();
+  }
+</script>
+
+<style is:global>
+  .observation-calendar { --calendar-green: #248552; --calendar-red: #a33a32; --calendar-orange: #d58324; }
+  .observation-calendar [hidden] { display: none !important; }
+  .calendar-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; margin: 1.2rem 0; }
+  .calendar-view-switch, .calendar-period-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+  .calendar-view-switch { gap: 0.25rem; border: 1px solid var(--line); border-radius: 12px; padding: 0.25rem; background: var(--surface); }
+  .calendar-control-button { min-height: 42px; border: 1px solid var(--line); border-radius: 9px; padding: 0.55rem 0.85rem; background: var(--surface); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, transform 160ms ease; }
+  .calendar-control-button:hover { transform: translateY(-1px); border-color: var(--accent-hover); background: var(--surface-raised); color: var(--accent-hover); }
+  .calendar-control-button.is-active { border-color: var(--accent); background: var(--surface-raised); color: var(--accent-hover); }
+  .calendar-view-switch .calendar-control-button { border-color: transparent; background: transparent; }
+  .calendar-view-switch .calendar-control-button:hover, .calendar-view-switch .calendar-control-button.is-active { border-color: var(--accent); background: var(--surface-raised); }
+  .calendar-control-button:focus-visible, .calendar-day:focus-visible, .calendar-mini-month-button:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2px; }
+  .calendar-arrow { width: 42px; padding: 0; font-size: 1.4rem; }
+  .calendar-period-title { min-width: 10rem; margin: 0; text-align: center; text-transform: capitalize; }
+  .calendar-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 12px; padding: 1rem; background: var(--surface); }
+  .calendar-legend h3 { margin: 0; font-size: 0.95rem; }
+  .calendar-legend ul { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; margin: 0; padding: 0; list-style: none; }
+  .calendar-legend li { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--muted); font-size: 0.84rem; }
+  .calendar-legend-swatch { width: 0.85rem; height: 0.85rem; flex: 0 0 auto; border-radius: 50%; }
+  .calendar-legend-swatch.is-confirmed { background: var(--calendar-green); }
+  .calendar-legend-swatch.is-estimate { background: var(--calendar-orange); }
+  .calendar-legend-swatch.is-unlikely { background: var(--calendar-red); }
+  .calendar-weekdays, .calendar-day-grid, .calendar-mini-weekdays, .calendar-mini-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.35rem; }
+  .calendar-month-view { border: 1px solid var(--line); border-radius: 14px; padding: 0.75rem; background: var(--surface); }
+  .calendar-weekdays { margin-bottom: 0.35rem; }
+  .calendar-weekdays span, .calendar-mini-weekdays span { padding: 0.35rem 0; color: var(--subtle); font-size: 0.78rem; font-weight: 700; text-align: center; text-transform: uppercase; }
+  .calendar-day { position: relative; min-width: 0; min-height: 46px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; transition: border-color 140ms ease, transform 140ms ease; }
+  .calendar-day:hover { transform: translateY(-1px); border-color: var(--accent-hover); }
+  .calendar-day.is-outside-month { color: var(--subtle); opacity: 0.58; }
+  .calendar-day.is-confirmed, .calendar-status-badge.is-confirmed { border-color: var(--calendar-green); background: rgb(36 133 82 / 22%); }
+  .calendar-day.is-estimate, .calendar-status-badge.is-estimate { border-color: var(--calendar-orange); background: rgb(213 131 36 / 24%); }
+  .calendar-day.is-weekend.is-estimate, .calendar-day.is-weekend.is-confirmed { box-shadow: inset 0 -3px var(--calendar-red); }
+  .calendar-day.is-unlikely, .calendar-status-badge.is-unlikely { border-color: var(--calendar-red); background: rgb(163 58 50 / 22%); }
+  .calendar-day.is-selected { outline: 2px solid var(--accent-hover); outline-offset: 1px; }
+  .calendar-year-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .calendar-mini-month { min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 0.85rem; background: var(--surface); }
+  .calendar-mini-month h3 { margin: 0 0 0.45rem; font-size: 1rem; }
+  .calendar-mini-month-button { border: 0; border-radius: 5px; padding: 0.1rem 0.25rem; background: transparent; color: var(--text); font: inherit; font-weight: 700; text-transform: capitalize; cursor: pointer; }
+  .calendar-mini-month-button:hover { color: var(--accent-hover); }
+  .calendar-mini-weekdays, .calendar-mini-days { gap: 0.15rem; }
+  .calendar-mini-weekdays span { padding: 0.2rem 0; font-size: 0.65rem; }
+  .calendar-mini-day { min-height: 30px; border-radius: 6px; padding: 0; font-size: 0.8rem; }
+  .calendar-details { margin-top: 1.2rem; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 12px; padding: 1rem 1.1rem; background: var(--surface); }
+  .calendar-details h3 { margin: 0 0 0.6rem; font-size: 1rem; }
+  .calendar-detail-date { margin: 0 0 0.5rem; color: var(--text); font-size: 1.05rem; font-weight: 700; text-transform: capitalize; }
+  .calendar-detail-event { margin: 0 0 0.5rem; font-size: 0.98rem; }
+  .calendar-detail-status { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0; }
+  .calendar-status-badge { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 0.15rem 0.6rem; color: var(--text); font-size: 0.82rem; }
+  .calendar-detail-note { margin: 0.65rem 0 0; color: var(--muted); }
+  .calendar-detail-source { display: inline-block; margin-top: 0.65rem; border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.75rem; color: var(--accent-hover); text-decoration: none; }
+  .calendar-detail-source:hover { border-color: var(--accent); background: var(--surface-raised); }
+  .calendar-disclaimer { margin-top: 1rem; }
+  @media (max-width: 760px) {
+    .calendar-year-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 520px) {
+    .calendar-toolbar { align-items: stretch; }
+    .calendar-view-switch, .calendar-period-controls { justify-content: center; }
+    .calendar-period-controls { gap: 0.35rem; }
+    .calendar-period-title { min-width: 8rem; font-size: 1rem; }
+    .calendar-day-grid { gap: 0.2rem; }
+    .calendar-month-view { border-radius: 12px; padding: 0.5rem; }
+    .calendar-day { min-height: 42px; border-radius: 7px; }
+    .calendar-mini-day { min-height: 32px; }
+    .calendar-year-grid { grid-template-columns: 1fr; }
+    .calendar-legend { align-items: flex-start; flex-direction: column; }
+    .calendar-legend ul { display: grid; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .calendar-control-button, .calendar-day { transition: none; }
+    .calendar-control-button:hover, .calendar-day:hover { transform: none; }
+  }
+</style>

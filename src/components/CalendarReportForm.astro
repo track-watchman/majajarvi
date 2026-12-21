@@ -1,0 +1,129 @@
+---
+import { translations } from "../data/siteContent";
+import { calendarConfig } from "../data/siteConfig";
+
+const fi = translations.fi;
+---
+
+<section class="section-wrap content-section" aria-labelledby="calendar-form-title">
+  <h2 id="calendar-form-title" data-i18n="calendar.formTitle">{fi["calendar.formTitle"]}</h2>
+  <p class="form-intro" data-i18n="calendar.formIntro">{fi["calendar.formIntro"]}</p>
+  <form class="report-form" id="calendar-report-form" method="post" action={calendarConfig.submissionEndpoint || undefined}>
+    <input type="hidden" name="access_key" value={calendarConfig.web3FormsAccessKey} />
+    <input type="hidden" name="subject" value="Majajärven testirata-alueen ilmoitus" />
+    <input type="checkbox" name="botcheck" tabindex="-1" aria-hidden="true" style="display: none" />
+    <div class="form-field">
+      <label for="report-date" data-i18n="calendar.dateLabel">{fi["calendar.dateLabel"]}</label>
+      <input id="report-date" name="date" type="date" required />
+    </div>
+    <div class="form-field">
+      <label for="report-type" data-i18n="calendar.typeLabel">{fi["calendar.typeLabel"]}</label>
+      <select id="report-type" name="type" required>
+        <option value="" selected disabled data-i18n="calendar.typePlaceholder">{fi["calendar.typePlaceholder"]}</option>
+        <option value="past" data-i18n="calendar.typePast">{fi["calendar.typePast"]}</option>
+        <option value="future" data-i18n="calendar.typeFuture">{fi["calendar.typeFuture"]}</option>
+      </select>
+    </div>
+    <div class="form-field">
+      <label for="report-nickname" data-i18n="calendar.nicknameLabel">{fi["calendar.nicknameLabel"]}</label>
+      <input id="report-nickname" name="name" type="text" maxlength="40" autocomplete="nickname" required />
+    </div>
+    <div class="form-field form-field-note">
+      <label for="report-note" data-i18n="calendar.noteLabel">{fi["calendar.noteLabel"]}</label>
+      <textarea id="report-note" name="message" rows="5" maxlength="500" required></textarea>
+      <span class="field-hint" data-i18n="calendar.noteHint">{fi["calendar.noteHint"]}</span>
+    </div>
+    <div class="honeypot" aria-hidden="true">
+      <label for="report-website" tabindex="-1" data-i18n="calendar.honeypotLabel">{fi["calendar.honeypotLabel"]}</label>
+      <input id="report-website" name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+    <button class="action-link report-submit" type="submit" data-i18n="calendar.submit">
+      {fi["calendar.submit"]}
+    </button>
+    <p class="form-status" id="report-form-status" role="status" aria-live="polite"></p>
+  </form>
+  <p class="privacy-note">
+    <span data-i18n="calendar.privacyNote">{fi["calendar.privacyNote"]}</span>
+    <a href="https://web3forms.com/privacy" target="_blank" rel="noopener noreferrer" data-i18n="calendar.privacyPolicy">{fi["calendar.privacyPolicy"]}</a>
+  </p>
+</section>
+
+<script>
+  import { translations, type Language } from "../data/siteContent";
+  import { calendarConfig } from "../data/siteConfig";
+
+  const form = document.querySelector<HTMLFormElement>("#calendar-report-form");
+  const status = document.querySelector<HTMLElement>("#report-form-status");
+  const submitButton = form?.querySelector<HTMLButtonElement>(".report-submit");
+
+  function showStatus(message: string, isError = false) {
+    if (!status) return;
+    status.textContent = message;
+    status.classList.toggle("is-error", isError);
+    status.setAttribute("aria-live", isError ? "assertive" : "polite");
+  }
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+
+    const language: Language = document.documentElement.lang === "en" ? "en" : "fi";
+    const messages = translations[language];
+    const formData = new FormData(form);
+
+    if (formData.get("_gotcha") || formData.get("botcheck")) {
+      showStatus(messages["calendar.submitError"], true);
+      return;
+    }
+
+    const endpoint = calendarConfig.submissionEndpoint.trim();
+    if (!endpoint) {
+      showStatus(messages["calendar.endpointMissing"], true);
+      return;
+    }
+
+    try {
+      if (new URL(endpoint).protocol !== "https:") {
+        showStatus(messages["calendar.endpointMissing"], true);
+        return;
+      }
+    } catch {
+      showStatus(messages["calendar.endpointMissing"], true);
+      return;
+    }
+
+    if (submitButton) submitButton.disabled = true;
+    showStatus(messages["calendar.submitting"]);
+
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(Object.fromEntries(formData.entries()))
+      });
+
+      const result: unknown = await response.json();
+      const responseMessage =
+        result && typeof result === "object" && "message" in result && typeof result.message === "string"
+          ? result.message
+          : "";
+      const succeeded =
+        result && typeof result === "object" && "success" in result && result.success === true;
+
+      if (!response.ok || !succeeded) {
+        showStatus(responseMessage || messages["calendar.submitError"], true);
+        return;
+      }
+
+      form.reset();
+      showStatus(messages["calendar.submitSuccess"]);
+    } catch {
+      showStatus(messages["calendar.submitError"], true);
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
+  });
+</script>
