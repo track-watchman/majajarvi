@@ -1,5 +1,10 @@
 ---
-const discordUrl = "DISCORD_KUTSU_LINKKI_TÄHÄN";
+import AreaMap from "../components/AreaMap.astro";
+import { translations } from "../data/siteContent";
+
+// Lisää Discord-kutsulinkki tähän, kun palvelimen kutsu on valmis.
+const discordUrl = "";
+const fi = translations.fi;
 ---
 
 <!doctype html>
@@ -7,196 +12,542 @@ const discordUrl = "DISCORD_KUTSU_LINKKI_TÄHÄN";
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Majajärvi Testirata — Epävirallinen tietosivusto</title>
-    <meta
-      name="description"
-      content="Epävirallinen harrastajien tietosivusto Toyota Gazoo Racingin testiradasta Majajärvellä Jyväskylän seudulla."
-    />
+    <meta name="theme-color" content="#0b1016" />
+    <meta name="description" content={fi["meta.description"]} />
+    <title>{fi["meta.title"]}</title>
   </head>
-  <body>
-    <header class="hero">
-      <div class="badge">Epävirallinen harrastajasivu</div>
-      <h1>Majajärvi Testirata</h1>
-      <p class="lead">
-        Koonnos julkisista tiedoista ja harrastajien havainnoista Toyota Gazoo
-        Racingin yksityisestä testiradasta Jyväskylän seudulla.
-      </p>
-      <nav class="quick-nav" aria-label="Sivun osiot">
-        <a href="#tietoja">Tietoa radasta</a>
-        <a href="#kalenteri">Ajokalenteri</a>
-        <a href="#yhteiso">Discord</a>
-        <a href="#vastuu">Vastuuvapaus</a>
+  <body id="top">
+    <a class="skip-link" href="#main-content" data-i18n="common.skip">Siirry sisältöön</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="wordmark" href="#top" aria-label="Majajärven testirata-alue – etusivu" data-i18n-aria-label="brand.homeAria">
+          <span class="wordmark-name" data-i18n="brand.name">Majajärven testirata-alue</span>
+          <span class="wordmark-caption" data-i18n="brand.caption">Riippumaton tietosivusto</span>
+        </a>
+
+        <div class="header-actions">
+          <div class="language-switch" aria-label="Kielivalinta" data-i18n-aria-label="language.aria">
+            <button type="button" class="language-button is-active" data-language="fi" aria-pressed="true" aria-label="Suomi">
+              <svg class="language-flag" viewBox="0 0 26 18" aria-hidden="true">
+                <rect x="0.75" y="0.75" width="24.5" height="16.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M8.5 1.5v15M1.5 9h23" fill="none" stroke="currentColor" stroke-width="2.2"/>
+              </svg>
+              <span>FI</span>
+            </button>
+            <button type="button" class="language-button" data-language="en" aria-pressed="false" aria-label="English">
+              <svg class="language-flag" viewBox="0 0 26 18" aria-hidden="true">
+                <rect x="0.75" y="0.75" width="24.5" height="16.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M1.5 1.5l23 15M24.5 1.5l-23 15" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M13 1.5v15M1.5 9h23" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <path d="M13 1.5v15M1.5 9h23" fill="none" stroke="currentColor" stroke-width="1.1" transform="translate(0 0)" opacity="0.55"/>
+              </svg>
+              <span>EN</span>
+            </button>
+          </div>
+          <button
+            type="button"
+            class="menu-toggle"
+            id="menu-toggle"
+            aria-controls="main-menu"
+            aria-expanded="false"
+            aria-label="Avaa valikko"
+            data-i18n-aria-label="menu.open"
+          >
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+      <nav class="menu-panel" id="main-menu" aria-label="Lisätietovalikko" data-i18n-aria-label="menu.aria" hidden>
+        <a href="#tietoa" data-i18n="nav.about">Tietoa</a>
+        <a href="#kartta" data-i18n="nav.map">Kartta</a>
+        <a href="#havainnot" data-i18n="nav.observations">Havainnot</a>
+        <a href="#lahteet" data-i18n="nav.sources">Lähteet</a>
+        <a href="#vastuuvapaus" data-i18n="nav.disclaimer">Vastuuvapaus</a>
+        <a href="#tekijanoikeudet" data-i18n="nav.copyright">Tekijänoikeudet</a>
       </nav>
     </header>
 
-    <main>
-      <section class="card" id="tietoja">
-        <h2>Tietoa radasta</h2>
-        <p>
-          Majajärven testirata sijaitsee Jyväskylän ja Laukaan rajaseudulla
-          (Leppäveden läheisyydessä). Kyseessä on yksityinen testialue, jota
-          käyttää Toyota Gazoo Racing World Rally Team — ei julkinen
-          kilparata.
-        </p>
+    <main id="main-content">
+      <section class="hero section-wrap" aria-labelledby="hero-title">
+        <p class="eyebrow" data-i18n="hero.kicker">Jyväskylä · Keski-Suomi</p>
+        <h1 id="hero-title" data-i18n="hero.title">Majajärven testirata-alue</h1>
+        <p class="hero-lead" data-i18n="hero.lead">Harrastajasivusto, joka kokoaa julkista tietoa Majajärven testirata-alueesta.</p>
+        <a class="text-link" href="#kartta" data-i18n="hero.mapLink">Siirry karttaan <span aria-hidden="true">→</span></a>
       </section>
 
-      <section class="card" id="kalenteri">
-        <h2>Ajokalenteri</h2>
-        <p>
-          Merkinnät perustuvat epävirallisiin havaintoihin ja julkisiin
-          uutisiin, eivät viralliseen Toyota-aikatauluun. Upotettu kalenteri
-          lisätään tähän myöhemmin.
-        </p>
+      <div class="about-map-background">
+      <section class="section-wrap content-section" id="tietoa" aria-labelledby="about-title">
+        <div class="section-heading">
+          <p class="eyebrow" data-i18n="about.kicker">Tietoa</p>
+          <h2 id="about-title" data-i18n="about.title">Mikä Majajärven testirata-alue on?</h2>
+        </div>
+        <div class="text-column">
+          <p class="text-card" data-i18n="about.body">Majajärven testirata-alue on Toyota Gazoo Racingin yksityinen testirata, jossa kehitetään Toyotan autoja. Rata koostuu 800 m asfalttisuorasta ja 1,2 km pituisesta soraosuudesta, jossa on mm. vesieste. Radalla on päätallirakennus.</p>
+          <p class="text-card notice" data-i18n="about.notice">Alue on aidattu. Alueella liikkuessasi muista noudattaa Suomen lakia ja käyttäytyä asiallisesti.</p>
+        </div>
       </section>
 
-      <section class="card" id="yhteiso">
-        <h2>Yhteisö</h2>
-        <p>
-          Liity Discord-palvelimelle keskustelemaan ja jakamaan havaintoja
-          vastuullisesti.
-        </p>
-        <a
-          class="button"
-          href={discordUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Liity Discordiin
-        </a>
+      <section class="section-wrap content-section" id="kartta" aria-labelledby="map-title">
+        <div class="section-heading">
+          <p class="eyebrow" data-i18n="map.kicker">Sijainti</p>
+          <h2 id="map-title" data-i18n="map.title">Majajärvi kartalla</h2>
+          <p class="section-intro" data-i18n="map.body">Kartalla näkyy ratakokonaisuus</p>
+        </div>
+        <AreaMap />
+      </section>
+      </div>
+
+      <section class="section-wrap content-section" id="havainnot" aria-labelledby="observations-title">
+        <div class="section-heading">
+          <p class="eyebrow" data-i18n="observations.kicker">Havainnot</p>
+          <h2 id="observations-title" data-i18n="observations.title">Julkiset tiedot ja havainnot</h2>
+        </div>
+        <div class="text-column">
+          <p class="text-card" data-i18n="observations.body">Sivusto ei julkaise virallista testikalenteria. Mahdolliset merkinnät perustuvat julkisiin lähteisiin tai vastuullisesti tehtyihin havaintoihin, ja niiden yhteydessä ilmoitetaan lähde sekä päivämäärä.</p>
+          <p class="text-card muted-copy" data-i18n="observations.limit">Emme julkaise kulkureittejä, porttitietoja tai ohjeita yksityiselle alueelle pääsemiseksi.</p>
+        </div>
+        {discordUrl && (
+          <p class="community-link"><a class="text-link" href={discordUrl} target="_blank" rel="noopener noreferrer" data-i18n="community.link">Avaa yhteisön Discord →</a></p>
+        )}
+      </section>
+
+      <section class="section-wrap content-section compact-section" id="lahteet" aria-labelledby="sources-title">
+        <div class="section-heading">
+          <p class="eyebrow" data-i18n="sources.kicker">Lähteet</p>
+          <h2 id="sources-title" data-i18n="sources.title">Alkuperäiset julkaisut</h2>
+        </div>
+        <ul class="source-list">
+          <li><a href="https://yle.fi/a/74-20247775" target="_blank" rel="noopener noreferrer" data-i18n="sources.yle">Ylen uutinen Majajärven hankkeesta ↗</a></li>
+          <li><a href="https://www.wrc.com/en/news/more-than-a-new-home-toyota-s-long-term-commitment-to-wrc" target="_blank" rel="noopener noreferrer" data-i18n="sources.wrc">WRC:n julkaisu aiheesta ↗</a></li>
+          <li><a href="https://www.toyota.fi/toyota-way/toyota-gazoo-racing/toyotan-rallitallille-uusi-testirata-ja-teknologiakeskus" target="_blank" rel="noopener noreferrer" data-i18n="sources.toyota">Toyotan tiedote aiheesta ↗</a></li>
+        </ul>
+      </section>
+
+      <section class="section-wrap content-section legal-section" id="vastuuvapaus" aria-labelledby="disclaimer-title">
+        <div class="section-heading">
+          <p class="eyebrow" data-i18n="legal.kicker">Lisätiedot</p>
+          <h2 id="disclaimer-title" data-i18n="disclaimer.title">Vastuuvapaus</h2>
+        </div>
+        <div class="text-column">
+          <p class="text-card" data-i18n="disclaimer.body">Sivusto on epävirallinen harrastajaprojekti. Se ei ole Toyotan, Toyota Gazoo Racingin tai testirata-alueen käyttäjän ylläpitämä eikä siihen sidoksissa. Sivusto ei ole virallinen tiedotuskanava.</p>
+          <p class="text-card" data-i18n="disclaimer.body2">Tiedot julkaistaan yleiseen informointiin. Niiden oikeellisuutta tai ajantasaisuutta ei taata. Sivuston sisältöä ei tule tulkita testiaikatauluksi eikä ohjeeksi alueella liikkumiseen.</p>
+        </div>
+      </section>
+
+      <section class="section-wrap content-section legal-section" id="tekijanoikeudet" aria-labelledby="copyright-title">
+        <div class="section-heading">
+          <p class="eyebrow" data-i18n="copyright.kicker">Aineiston käyttö</p>
+          <h2 id="copyright-title" data-i18n="copyright.title">Tekijänoikeudet</h2>
+        </div>
+        <div class="text-column">
+          <p class="text-card" data-i18n="copyright.body">Sivustolla käytetään itse kirjoitettua tekstiä ja itse tuotettua materiaalia. Muiden tekstejä, valokuvia, videoita, logoja tai grafiikoita ei kopioida ilman oikeudenhaltijan lupaa. Lähteisiin linkitetään alkuperäisillä verkkosivuilla.</p>
+          <p class="text-card" data-i18n="copyright.map">Kartta näytetään OpenStreetMap-palvelusta, ja kartan yhteydessä säilytetään OpenStreetMapin tekijätiedot. Karttapalvelun käyttöön sovelletaan sen omia käyttöehtoja.</p>
+        </div>
       </section>
     </main>
 
-    <section class="notice" id="vastuu" aria-label="Vastuuvapauslauseke">
-      <h2>Vastuuvapaus ja huomautus</h2>
-      <p>
-        Tämä sivusto on epävirallinen eikä ole sidoksissa Toyota Motor
-        Corporationiin tai Toyota Gazoo Racingiin. Sivuston tekijä ja ylläpitäjä
-        eivät ota minkäänlaista vastuuta tietojen oikeellisuudesta,
-        ajantasaisuudesta, mahdollisista virheistä tai katkosten aiheuttamista
-        haitoista.
-      </p>
-      <p>
-        Tekijä ei vastaa myöskään kävijöiden toiminnasta, liikennejärjestelyistä,
-        sakkojen tai muiden seuraamusten syntymisestä eikä ulkopuolisten
-        linkkien (kuten Discordin) sisällöstä. Pysy aina julkisilla alueilla,
-        kunnioita kieltomerkkejä, yksityisyyttä ja paikallisia asukkaita.
-      </p>
-    </section>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span data-i18n="footer.note">Epävirallinen harrastajasivusto · Ei virallinen tiedotuskanava.</span>
+        <a href="#top" data-i18n="footer.top">Takaisin ylös ↑</a>
+      </div>
+    </footer>
+
+    <script>
+      import { translations, type Language, type TranslationKey } from "../data/siteContent";
+
+      const languageButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-language]"));
+      const menuToggle = document.querySelector<HTMLButtonElement>("#menu-toggle");
+      const menu = document.querySelector<HTMLElement>("#main-menu");
+      const header = document.querySelector<HTMLElement>(".site-header");
+      const languageStorageKey = "majajarvi-site-language";
+
+      function closeMenu() {
+        if (!menuToggle || !menu) return;
+        menu.hidden = true;
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.dataset.i18nAriaLabel = "menu.open";
+        const language = document.documentElement.lang === "en" ? "en" : "fi";
+        menuToggle.setAttribute("aria-label", translations[language]["menu.open"]);
+      }
+
+      function setLanguage(language: Language) {
+        const dictionary = translations[language];
+
+        document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((element) => {
+          const key = element.dataset.i18n as TranslationKey | undefined;
+          if (key && dictionary[key]) element.textContent = dictionary[key];
+        });
+
+        document.querySelectorAll<HTMLElement>("[data-i18n-aria-label]").forEach((element) => {
+          const key = element.dataset.i18nAriaLabel as TranslationKey | undefined;
+          if (key && dictionary[key]) element.setAttribute("aria-label", dictionary[key]);
+        });
+
+        document.documentElement.lang = language;
+        document.title = dictionary["meta.title"];
+        document.querySelector('meta[name="description"]')?.setAttribute("content", dictionary["meta.description"]);
+
+        languageButtons.forEach((button) => {
+          const active = button.dataset.language === language;
+          button.classList.toggle("is-active", active);
+          button.setAttribute("aria-pressed", String(active));
+        });
+
+        if (menuToggle?.getAttribute("aria-expanded") !== "true" && menuToggle) {
+          menuToggle.dataset.i18nAriaLabel = "menu.open";
+          menuToggle.setAttribute("aria-label", dictionary["menu.open"]);
+        }
+
+        document.dispatchEvent(new CustomEvent("site-language-change", { detail: { language } }));
+
+        try {
+          localStorage.setItem(languageStorageKey, language);
+        } catch {
+          // Kielenvaihto toimii myös ilman selaimen paikallista tallennustilaa.
+        }
+      }
+
+      menuToggle?.addEventListener("click", () => {
+        if (!menu || !menuToggle) return;
+        const willOpen = menu.hidden;
+        menu.hidden = !willOpen;
+        menuToggle.setAttribute("aria-expanded", String(willOpen));
+        const language = document.documentElement.lang === "en" ? "en" : "fi";
+        const labelKey = willOpen ? "menu.close" : "menu.open";
+        menuToggle.dataset.i18nAriaLabel = labelKey;
+        menuToggle.setAttribute("aria-label", translations[language][labelKey]);
+      });
+
+      menu?.querySelectorAll<HTMLAnchorElement>("a").forEach((link) => {
+        link.addEventListener("click", closeMenu);
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeMenu();
+      });
+
+      document.addEventListener("click", (event) => {
+        if (header && !header.contains(event.target as Node)) closeMenu();
+      });
+
+      languageButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const language = button.dataset.language;
+          if (language === "fi" || language === "en") setLanguage(language);
+        });
+      });
+
+      let preferredLanguage: Language = "fi";
+      try {
+        const savedLanguage = localStorage.getItem(languageStorageKey);
+        if (savedLanguage === "fi" || savedLanguage === "en") preferredLanguage = savedLanguage;
+      } catch {
+        // Suomi on oletuskieli, jos selaimen tallennustila ei ole käytettävissä.
+      }
+      setLanguage(preferredLanguage);
+    </script>
 
     <style is:global>
       :root {
-        --bg: #f4f6f8;
-        --surface: #ffffff;
-        --text: #182026;
-        --muted: #52606d;
-        --border: #d9e2ec;
-        --accent: #d9232e;
-        --discord: #5865f2;
-        --discord-hover: #4752c4;
+        color-scheme: dark;
+        --bg: #0b1016;
+        --surface: #111923;
+        --text: #edf2f7;
+        --muted: #a8b4c0;
+        --subtle: #7f8c99;
+        --line: #283542;
+        --accent: #6aa9e8;
+        --accent-hover: #91c2f2;
+        --content: 980px;
       }
 
-      * {
-        box-sizing: border-box;
-      }
-
+      *, *::before, *::after { box-sizing: border-box; }
+      html { scroll-behavior: smooth; scroll-padding-top: 90px; }
       body {
-        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        max-width: 860px;
-        margin: 0 auto;
-        padding: 2rem 1.25rem 3.5rem;
-        line-height: 1.65;
-        color: var(--text);
+        margin: 0;
         background: var(--bg);
+        color: var(--text);
+        font-family: Aptos, "Segoe UI", Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.72;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        overflow-x: hidden;
       }
-
-      header.hero {
-        background: linear-gradient(135deg, #101820 0%, #243b53 100%);
-        color: #fff;
-        padding: 2rem;
-        border-radius: 16px;
-        margin-bottom: 1.5rem;
+      a { color: inherit; }
+      button, a { -webkit-tap-highlight-color: transparent; }
+      .section-wrap, .header-inner, .footer-inner {
+        width: min(var(--content), calc(100% - 3rem));
+        margin-inline: auto;
       }
+      .skip-link {
+        position: absolute;
+        z-index: 1000;
+        top: 0.6rem;
+        left: 0.6rem;
+        transform: translateY(-160%);
+        padding: 0.7rem 1rem;
+        border-radius: 5px;
+        background: #fff;
+        color: #111;
+      }
+      .skip-link:focus { transform: translateY(0); }
 
-      .badge {
-        display: inline-block;
+      .site-header {
+        position: sticky;
+        z-index: 1000;
+        top: 0;
+        border-bottom: 1px solid var(--line);
+        background: rgb(11 16 22 / 96%);
+        backdrop-filter: blur(12px);
+      }
+      .header-inner {
+        display: flex;
+        min-height: 72px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+      }
+      .wordmark { display: grid; gap: 0.05rem; text-decoration: none; line-height: 1.3; }
+      .wordmark-name { font-size: 0.96rem; font-weight: 750; letter-spacing: -0.02em; }
+      .wordmark-caption { color: var(--subtle); font-size: 0.72rem; }
+      .header-actions { display: flex; align-items: center; gap: 1.2rem; }
+      .language-switch {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.25rem;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: rgb(17 25 35 / 92%);
+        color: var(--subtle);
+        font-size: 0.72rem;
+        font-weight: 700;
+      }
+      .language-button {
+        display: inline-flex;
+        min-height: 36px;
+        align-items: center;
+        gap: 0.38rem;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        padding: 0.42rem 0.55rem;
+        background: transparent;
+        color: var(--subtle);
+        cursor: pointer;
+        font: inherit;
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+      }
+      .language-button:hover { color: var(--text); background: rgb(255 255 255 / 4%); }
+      .language-button.is-active {
+        border-color: rgb(106 169 232 / 38%);
+        background: rgb(106 169 232 / 12%);
+        color: var(--accent);
+      }
+      .language-flag {
+        width: 20px;
+        height: 14px;
+        flex: 0 0 auto;
+      }
+      .menu-toggle {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        align-content: center;
+        justify-items: center;
+        gap: 5px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: var(--surface);
+        cursor: pointer;
+      }
+      .menu-toggle span {
+        display: block;
+        width: 18px;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--text);
+        transition: transform 160ms ease, opacity 160ms ease;
+      }
+      .menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(7px) rotate(45deg); }
+      .menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+      .menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-7px) rotate(-45deg); }
+      .menu-panel {
+        position: absolute;
+        top: calc(100% + 1px);
+        right: max(1.5rem, calc((100vw - var(--content)) / 2));
+        display: grid;
+        width: min(290px, calc(100vw - 2rem));
+        gap: 0;
+        border: 1px solid var(--line);
+        border-radius: 0 0 9px 9px;
+        padding: 0.45rem;
+        background: #111923;
+        box-shadow: 0 16px 38px rgb(0 0 0 / 28%);
+      }
+      .menu-panel[hidden] { display: none; }
+      .menu-panel a {
+        padding: 0.72rem 0.8rem;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        border-radius: 5px;
+        color: var(--muted);
+        font-size: 0.9rem;
+        text-decoration: none;
+      }
+      .menu-panel a:hover, .menu-panel a:focus-visible { background: #1a2734; color: var(--text); }
+
+      .hero {
+        min-height: 390px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        padding-block: 5.5rem 5rem;
+      }
+      .eyebrow {
+        margin: 0 0 0.8rem;
+        color: var(--accent);
         font-size: 0.78rem;
         font-weight: 700;
         letter-spacing: 0.04em;
-        text-transform: uppercase;
-        background: rgba(255, 255, 255, 0.14);
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        padding: 0.25rem 0.65rem;
-        border-radius: 999px;
-        margin-bottom: 0.75rem;
       }
-
-      h1 {
-        font-size: clamp(1.75rem, 4vw, 2.4rem);
-        line-height: 1.2;
-        margin: 0 0 0.5rem;
-      }
-
-      .lead {
+      h1, h2 {
         margin: 0;
-        color: #d9e2ec;
-        max-width: 60ch;
+        font-family: "Aptos Display", Aptos, "Segoe UI", sans-serif;
+        letter-spacing: -0.035em;
+        line-height: 1.08;
+        font-weight: 750;
       }
-
-      nav.quick-nav {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        margin-top: 1.25rem;
+      .hero h1 { max-width: 760px; font-size: clamp(2.65rem, 6.5vw, 5rem); }
+      .hero-lead {
+        max-width: 610px;
+        margin: 1.3rem 0 0;
+        color: var(--muted);
+        font-size: clamp(1.05rem, 1.7vw, 1.2rem);
+        line-height: 1.65;
       }
-
-      nav.quick-nav a {
-        color: #fff;
+      .text-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        margin-top: 1.55rem;
+        color: var(--accent);
+        font-size: 0.95rem;
+        font-weight: 650;
         text-decoration: none;
-        font-size: 0.9rem;
-        padding: 0.4rem 0.8rem;
-        border-radius: 8px;
-        background: rgba(255, 255, 255, 0.12);
       }
+      .text-link:hover { color: var(--accent-hover); }
 
-      main {
-        display: grid;
-        gap: 1.25rem;
+      .content-section {
+        padding-block: 3.8rem;
+        border-top: 1px solid var(--line);
       }
-
-      .card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 1.5rem;
+      .about-map-background {
+        background:
+          linear-gradient(
+            90deg,
+            rgb(11 16 22 / 92%) 0,
+            rgb(11 16 22 / 78%) 48%,
+            rgb(11 16 22 / 92%) 100%
+          ),
+          url("/images/majajarvi-test-track.jpg") center 62% / cover fixed no-repeat;
       }
-
-      h2 {
-        font-size: 1.25rem;
-        margin: 0 0 0.6rem;
+      .about-map-background .content-section {
+        border-top-color: rgb(255 255 255 / 12%);
       }
-
-      .button {
-        display: inline-block;
-        background: var(--discord);
-        color: #fff;
-        padding: 0.75rem 1.35rem;
-        border-radius: 10px;
-        text-decoration: none;
-        font-weight: 600;
-        margin-top: 0.5rem;
+      .section-heading { max-width: 720px; margin-bottom: 1.45rem; }
+      .section-heading h2 { font-size: clamp(1.65rem, 3.2vw, 2.25rem); }
+      .section-intro { max-width: 680px; margin: 0.8rem 0 0; color: var(--muted); font-size: 1.05rem; }
+      .text-column { display: grid; max-width: 720px; gap: 0.85rem; }
+      .text-column p { margin: 0; color: #bbc5cf; font-size: 1.05rem; line-height: 1.75; }
+      .text-card {
+        border: 1px solid rgb(255 255 255 / 8%);
+        border-radius: 3px;
+        padding: 1.1rem 1.15rem;
+        background: rgb(11 16 22 / 38%);
       }
-
-      .button:hover {
-        background: var(--discord-hover);
-      }
-
       .notice {
-        background: #fff8e7;
-        border: 1px solid #f0c36d;
-        border-left: 5px solid var(--accent);
-        border-radius: 12px;
-        padding: 1.25rem 1.4rem;
-        margin-top: 1.5rem;
+        padding-left: 1rem;
+        border-left: 2px solid var(--accent);
+      }
+      .text-card.notice {
+        padding: 1.1rem 1.15rem;
+        border: 1px solid rgb(255 255 255 / 6%);
+        border-left: 2px solid var(--accent);
+      }
+      .muted-copy { color: var(--subtle) !important; }
+      .compact-section { padding-bottom: 3.4rem; }
+      .source-list { display: grid; gap: 0; max-width: 720px; margin: 0; padding: 0; list-style: none; }
+      .source-list li { border-top: 1px solid var(--line); }
+      .source-list li:last-child { border-bottom: 1px solid var(--line); }
+      .source-list a {
+        display: block;
+        padding: 0.82rem 0;
+        color: var(--muted);
+        font-size: 0.92rem;
+        text-decoration: none;
+      }
+      .source-list a:hover { color: var(--accent); }
+      .legal-section { padding-block: 3rem; }
+      .community-link { margin: 1.3rem 0 0; }
+      .site-footer { border-top: 1px solid var(--line); }
+      .footer-inner {
+        display: flex;
+        min-height: 82px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        color: var(--subtle);
+        font-size: 0.78rem;
+      }
+      .footer-inner a { color: var(--muted); text-decoration: none; }
+      .footer-inner a:hover { color: var(--accent); }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+      @media (max-width: 640px) {
+        .section-wrap, .header-inner, .footer-inner { width: min(100% - 2rem, var(--content)); }
+        .header-inner { min-height: 64px; gap: 0.7rem; }
+        .wordmark { min-width: 0; }
+        .wordmark-name { max-width: 150px; font-size: 0.82rem; line-height: 1.15; }
+        .wordmark-caption { max-width: 150px; font-size: 0.68rem; line-height: 1.25; }
+        .header-actions { gap: 0.55rem; }
+        .language-switch { padding: 0.18rem; }
+        .language-button { min-width: 36px; justify-content: center; padding-inline: 0.35rem; }
+        .language-button > span:last-child { display: none; }
+        .hero { min-height: 300px; padding-block: 3.2rem 3.5rem; }
+        .hero h1 { font-size: clamp(2.15rem, 11vw, 3.2rem); }
+        .hero-lead { margin-top: 1rem; font-size: 1rem; }
+        .text-link { margin-top: 1.25rem; min-height: 44px; }
+        .eyebrow { font-size: 0.72rem; }
+        .content-section { padding-block: 2.6rem; }
+        .section-heading { margin-bottom: 1.1rem; }
+        .section-heading h2 { font-size: clamp(1.5rem, 8vw, 1.9rem); line-height: 1.15; }
+        .section-intro { font-size: 0.98rem; }
+        .text-column { gap: 0.65rem; }
+        .text-column p { font-size: 1rem; line-height: 1.65; }
+        .text-card, .text-card.notice { padding: 1rem; }
+        .about-map-background {
+          background:
+            linear-gradient(rgb(11 16 22 / 82%), rgb(11 16 22 / 88%)),
+            url("/images/majajarvi-test-track.jpg") center 60% / cover no-repeat;
+        }
+        .menu-panel { right: 1rem; }
+        .source-list a { min-height: 52px; display: flex; align-items: center; line-height: 1.45; }
+        .legal-section { padding-block: 2.6rem; }
+        .footer-inner { align-items: flex-start; flex-direction: column; justify-content: center; padding-block: 1.2rem; }
+      }
+      @media (min-width: 641px) and (max-width: 980px) {
+        .section-wrap, .header-inner, .footer-inner { width: min(100% - 2.5rem, var(--content)); }
+        .hero { min-height: 350px; }
+        .hero h1 { font-size: clamp(3.2rem, 8vw, 4.2rem); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { transition-duration: 0.01ms !important; }
       }
     </style>
   </body>
