@@ -5,6 +5,7 @@ import { translations } from "../data/siteContent";
 // Lisää Discord-kutsulinkki tähän, kun palvelimen kutsu on valmis.
 const discordUrl = "";
 const fi = translations.fi;
+const pageImageUrl = `${import.meta.env.BASE_URL}images/majajarvi-test-track.jpg`;
 ---
 
 <!doctype html>
@@ -16,7 +17,7 @@ const fi = translations.fi;
     <meta name="description" content={fi["meta.description"]} />
     <title>{fi["meta.title"]}</title>
   </head>
-  <body id="top">
+  <body id="top" style={`--page-image-url:url("${pageImageUrl}")`}>
     <a class="skip-link" href="#main-content" data-i18n="common.skip">Siirry sisältöön</a>
 
     <header class="site-header">
@@ -454,7 +455,7 @@ const fi = translations.fi;
             rgb(11 16 22 / 78%) 48%,
             rgb(11 16 22 / 92%) 100%
           ),
-          url("/images/majajarvi-test-track.jpg") center 62% / cover fixed no-repeat;
+        var(--page-image-url) center 62% / cover fixed no-repeat;
       }
       .about-map-background .content-section {
         border-top-color: rgb(255 255 255 / 12%);
@@ -533,7 +534,7 @@ const fi = translations.fi;
         .about-map-background {
           background:
             linear-gradient(rgb(11 16 22 / 82%), rgb(11 16 22 / 88%)),
-            url("/images/majajarvi-test-track.jpg") center 60% / cover no-repeat;
+            var(--page-image-url) center 60% / cover no-repeat;
         }
         .menu-panel { right: 1rem; }
         .source-list a { min-height: 52px; display: flex; align-items: center; line-height: 1.45; }
