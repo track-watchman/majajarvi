@@ -21,6 +21,14 @@ const fi = translations.fi;
     <meta name="theme-color" content="#0b0d10" />
     <meta name="description" content={fi[descriptionKey]} data-i18n-content={descriptionKey} />
     <title data-i18n={titleKey}>{fi[titleKey]}</title>
+    {import.meta.env.PROD && (
+      <script
+        is:inline
+        async
+        src="https://gc.zgo.at/count.js"
+        data-goatcounter="https://majajarvi.goatcounter.com/count"
+      ></script>
+    )}
   </head>
   <body id="top" class:list={[isHome && "home-page"]} style={`--home-image: url("${homeImageUrl}")`}>
     <a class="skip-link" href="#main-content" data-i18n="common.skip">Siirry sisältöön</a>
@@ -29,7 +37,6 @@ const fi = translations.fi;
       <div class="header-inner">
         <a class="wordmark" href={basePath} aria-label={fi["brand.homeAria"]} data-i18n-aria-label="brand.homeAria">
           <span class="wordmark-name" data-i18n="brand.name">{fi["brand.name"]}</span>
-          <span class="wordmark-caption" data-i18n="brand.caption">{fi["brand.caption"]}</span>
         </a>
 
         <div class="header-actions">
@@ -70,7 +77,7 @@ const fi = translations.fi;
         <a href={`${basePath}location/`} data-i18n="nav.location">{fi["nav.location"]}</a>
         <a href={`${basePath}history/`} data-i18n="nav.history">{fi["nav.history"]}</a>
         <a href={`${basePath}news/`} data-i18n="nav.news">{fi["nav.news"]}</a>
-        <a href={`${basePath}legal/#disclaimer`} data-i18n="nav.disclaimer">{fi["nav.disclaimer"]}</a>
+        <a href={`${basePath}legal/#privacy`} data-i18n="nav.disclaimer">{fi["nav.disclaimer"]}</a>
         <a href={`${basePath}legal/#copyright`} data-i18n="nav.copyright">{fi["nav.copyright"]}</a>
       </nav>
     </header>
@@ -98,7 +105,6 @@ const fi = translations.fi;
       const menuToggle = document.querySelector<HTMLButtonElement>("#menu-toggle");
       const menu = document.querySelector<HTMLElement>("#main-menu");
       const header = document.querySelector<HTMLElement>(".site-header");
-      const languageStorageKey = "majajarvi-site-language";
 
       function closeMenu() {
         if (!menuToggle || !menu) return;
@@ -107,6 +113,21 @@ const fi = translations.fi;
         menuToggle.dataset.i18nAriaLabel = "menu.open";
         const language = document.documentElement.lang === "en" ? "en" : "fi";
         menuToggle.setAttribute("aria-label", translations[language]["menu.open"]);
+      }
+
+      function syncLanguageUrls(language: Language) {
+        const pageUrl = new URL(window.location.href);
+        if (language === "en") pageUrl.searchParams.set("lang", "en");
+        else pageUrl.searchParams.delete("lang");
+        window.history.replaceState(window.history.state, "", `${pageUrl.pathname}${pageUrl.search}${pageUrl.hash}`);
+
+        document.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((link) => {
+          const linkUrl = new URL(link.href, window.location.href);
+          if (linkUrl.origin !== window.location.origin) return;
+          if (language === "en") linkUrl.searchParams.set("lang", "en");
+          else linkUrl.searchParams.delete("lang");
+          link.href = `${linkUrl.pathname}${linkUrl.search}${linkUrl.hash}`;
+        });
       }
 
       function setLanguage(language: Language) {
@@ -132,6 +153,7 @@ const fi = translations.fi;
         });
 
         document.documentElement.lang = language;
+        syncLanguageUrls(language);
         const title = document.querySelector("title");
         if (title) document.title = title.textContent ?? dictionary["meta.title"];
 
@@ -151,12 +173,6 @@ const fi = translations.fi;
         }
 
         document.dispatchEvent(new CustomEvent("site-language-change", { detail: { language } }));
-
-        try {
-          localStorage.setItem(languageStorageKey, language);
-        } catch {
-          // Kielenvaihto toimii myös ilman selaimen paikallista tallennustilaa.
-        }
       }
 
       menuToggle?.addEventListener("click", () => {
@@ -189,13 +205,7 @@ const fi = translations.fi;
         });
       });
 
-      let preferredLanguage: Language = "fi";
-      try {
-        const savedLanguage = localStorage.getItem(languageStorageKey);
-        if (savedLanguage === "fi" || savedLanguage === "en") preferredLanguage = savedLanguage;
-      } catch {
-        // Suomi on oletuskieli, jos selaimen tallennustila ei ole käytettävissä.
-      }
+      const preferredLanguage: Language = new URL(window.location.href).searchParams.get("lang") === "en" ? "en" : "fi";
       setLanguage(preferredLanguage);
     </script>
 
@@ -209,8 +219,12 @@ const fi = translations.fi;
         --muted: #b7bdc3;
         --subtle: #929aa2;
         --line: #30363d;
-        --accent: #e23b32;
-        --accent-hover: #ff6258;
+        --accent: #3b82f6;
+        --accent-hover: #60a5fa;
+        --radius-control: 6px;
+        --radius-card: 10px;
+        --radius-panel: 14px;
+        --radius-pill: 999px;
         --content: 1040px;
       }
 
@@ -237,7 +251,7 @@ const fi = translations.fi;
         left: 0.6rem;
         transform: translateY(-160%);
         padding: 0.7rem 1rem;
-        border-radius: 3px;
+        border-radius: var(--radius-control);
         background: #fff;
         color: #111;
       }
@@ -259,17 +273,20 @@ const fi = translations.fi;
       }
       .wordmark { display: grid; gap: 0.05rem; text-decoration: none; line-height: 1.3; }
       .wordmark-name { font-size: 0.95rem; font-weight: 750; letter-spacing: -0.02em; }
-      .wordmark-caption { color: var(--subtle); font-size: 0.72rem; }
       .header-actions { display: flex; align-items: center; gap: 0.8rem; }
+      .header-actions > .report-nav-link, .header-actions > .language-switch, .header-actions > .menu-toggle {
+        height: 42px;
+        box-sizing: border-box;
+      }
       .report-nav-link {
         display: inline-flex;
         min-height: 42px;
         align-items: center;
         justify-content: center;
-        border: 1px solid #f15a50;
-        border-radius: 3px;
+        border: 1px solid #3b82f6;
+        border-radius: var(--radius-control);
         padding: 0.45rem 0.8rem;
-        background: #d9362b;
+        background: #2563eb;
         color: #fff;
         font-size: 0.86rem;
         font-weight: 750;
@@ -278,27 +295,28 @@ const fi = translations.fi;
         white-space: nowrap;
         transition: background-color 150ms ease, border-color 150ms ease;
       }
-      .report-nav-link:hover { border-color: #ff887f; background: #b92b22; }
+      .report-nav-link:hover { border-color: #93c5fd; background: #1d4ed8; }
       .report-short-label { display: none; }
       .language-switch {
         display: flex;
         align-items: center;
         gap: 0.25rem;
-        padding: 0.2rem;
+        padding: 2px;
         border: 1px solid var(--line);
-        border-radius: 4px;
+        border-radius: var(--radius-control);
         background: var(--surface);
         font-size: 0.72rem;
         font-weight: 700;
       }
       .language-button {
         display: inline-flex;
+        height: 36px;
         min-height: 36px;
         align-items: center;
         gap: 0.35rem;
         border: 1px solid transparent;
-        border-radius: 3px;
-        padding: 0.4rem 0.5rem;
+        border-radius: var(--radius-control);
+        padding: 0 0.5rem;
         background: transparent;
         color: var(--subtle);
         cursor: pointer;
@@ -306,7 +324,7 @@ const fi = translations.fi;
         transition: background-color 150ms ease, color 150ms ease;
       }
       .language-button:hover { color: var(--text); background: rgb(255 255 255 / 5%); }
-      .language-button.is-active { background: rgb(226 59 50 / 14%); color: var(--accent-hover); }
+      .language-button.is-active { background: rgb(59 130 246 / 14%); color: var(--accent-hover); }
       .language-flag { width: 20px; height: 14px; flex: 0 0 auto; }
       .menu-toggle {
         display: grid;
@@ -316,7 +334,7 @@ const fi = translations.fi;
         justify-items: center;
         gap: 5px;
         border: 1px solid var(--line);
-        border-radius: 4px;
+        border-radius: var(--radius-control);
         background: var(--surface);
         cursor: pointer;
       }
@@ -333,6 +351,7 @@ const fi = translations.fi;
         padding: 0.45rem;
         border: 1px solid var(--line);
         border-top: 2px solid var(--accent);
+        border-radius: var(--radius-panel);
         background: #11151a;
         box-shadow: 0 14px 32px rgb(0 0 0 / 35%);
       }
@@ -385,6 +404,7 @@ const fi = translations.fi;
         margin: 0;
         border: 1px solid var(--line);
         border-left: 2px solid var(--accent);
+        border-radius: var(--radius-card);
         padding: 1rem 1.15rem;
         background: var(--surface);
       }
@@ -400,7 +420,7 @@ const fi = translations.fi;
       .coordinate { display: grid; gap: 0.1rem; }
       .coordinate-label { color: var(--subtle); font-size: 0.75rem; }
       .coordinate-value { font-variant-numeric: tabular-nums; font-size: 1.05rem; font-weight: 650; }
-      .map-shell { overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+      .map-shell { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
       .map-canvas { width: 100%; height: clamp(320px, 44vw, 480px); background: #18212a; }
       .map-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem 1rem; color: var(--subtle); font-size: 0.76rem; }
       .map-footer a { color: var(--muted); }
@@ -412,7 +432,7 @@ const fi = translations.fi;
         align-items: start;
         gap: 0.85rem;
         border: 1px solid var(--line);
-        border-radius: 10px;
+        border-radius: var(--radius-card);
         padding: 1.1rem;
         background: var(--surface);
         text-decoration: none;
@@ -425,14 +445,14 @@ const fi = translations.fi;
       .nav-card-description { display: block; margin: 0.35rem 0 0; color: var(--subtle); font-size: 0.9rem; line-height: 1.5; }
       .nav-card-arrow { color: var(--accent); font-size: 1.15rem; }
       .entry-list { display: grid; gap: 0.75rem; margin: 1rem 0 0; padding: 0; list-style: none; }
-      .entry-card { border: 1px solid var(--line); padding: 1rem 1.1rem; background: var(--surface); }
+      .entry-card { border: 1px solid var(--line); border-radius: var(--radius-card); padding: 1rem 1.1rem; background: var(--surface); }
       .entry-date { color: var(--subtle); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
       .entry-card h4 { margin: 0.25rem 0; font-size: 1.02rem; }
       .entry-card p { margin: 0.35rem 0 0; color: var(--muted); }
       .entry-card a { display: inline-block; margin-top: 0.5rem; color: var(--accent-hover); font-size: 0.88rem; }
       .empty-state { margin: 0.8rem 0 0; border-left: 2px solid var(--line); padding: 0.6rem 0.9rem; color: var(--subtle) !important; }
       .empty-state.is-error, .form-status.is-error { color: #ff8d84 !important; }
-      .calendar-embed { overflow: hidden; margin-top: 1rem; border: 1px solid var(--line); background: var(--surface); }
+      .calendar-embed { overflow: hidden; margin-top: 1rem; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
       .calendar-embed iframe { display: block; width: 100%; height: min(72vh, 680px); min-height: 480px; border: 0; background: var(--surface); }
       .calendar-share-link { margin: 0.8rem 0 0; }
       .calendar-share-link a { color: var(--muted); }
@@ -445,18 +465,18 @@ const fi = translations.fi;
         width: 100%;
         min-height: 48px;
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: var(--radius-control);
         padding: 0.7rem 0.8rem;
         background: #101419;
         color: var(--text);
         font: inherit;
       }
       .form-field textarea { min-height: 148px; resize: vertical; line-height: 1.55; }
-      .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--accent-hover); outline: 2px solid rgb(255 98 88 / 24%); }
+      .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--accent-hover); outline: 2px solid rgb(96 165 250 / 24%); }
       .form-field input::placeholder, .form-field textarea::placeholder { color: var(--subtle); }
       .field-hint { color: var(--subtle); font-size: 0.8rem; line-height: 1.45; }
       .honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; }
-      .report-submit { width: fit-content; margin: 0; border-radius: 9px; cursor: pointer; font: inherit; }
+      .report-submit { width: fit-content; margin: 0; border-radius: var(--radius-control); cursor: pointer; font: inherit; }
       .report-submit:disabled { cursor: wait; opacity: 0.65; }
       .form-status { min-height: 1.5rem; margin: 0; align-self: center; color: var(--muted); font-size: 0.9rem; }
       .privacy-note { max-width: 760px; margin: 1rem 0 0; color: var(--subtle) !important; font-size: 0.85rem; }
@@ -471,14 +491,15 @@ const fi = translations.fi;
         gap: 0.55rem;
         margin-top: 1.2rem;
         border: 1px solid var(--accent);
+        border-radius: var(--radius-control);
         padding: 0.65rem 1rem;
-        background: rgb(226 59 50 / 10%);
+        background: rgb(59 130 246 / 10%);
         color: var(--text);
         font-weight: 650;
         text-decoration: none;
       }
-      .action-link:hover { background: rgb(226 59 50 / 20%); }
-      .legal-warning { border-left: 3px solid var(--accent); padding: 1rem 1.15rem; background: var(--surface); font-weight: 650; }
+      .action-link:hover { background: rgb(59 130 246 / 20%); }
+      .legal-warning { border-left: 3px solid var(--accent); border-radius: var(--radius-card); padding: 1rem 1.15rem; background: var(--surface); font-weight: 650; }
       .site-footer { border-top: 1px solid var(--line); }
       .footer-inner { display: flex; min-height: 72px; align-items: center; justify-content: space-between; gap: 1rem; color: var(--subtle); font-size: 0.8rem; }
       .footer-inner a { color: var(--muted); }
@@ -489,14 +510,15 @@ const fi = translations.fi;
         .header-inner { min-height: 64px; gap: 0.4rem; }
         .wordmark { min-width: 0; }
         .wordmark-name { max-width: 110px; font-size: 0.78rem; line-height: 1.2; }
-        .wordmark-caption { font-size: 0.66rem; }
         .header-actions { gap: 0.3rem; }
-        .report-nav-link { min-height: 38px; padding-inline: 0.55rem; font-size: 0.76rem; }
+        .report-nav-link { min-height: 42px; padding-inline: 0.55rem; font-size: 0.76rem; }
         .report-full-label { display: none; }
         .report-short-label { display: inline; }
-        .language-switch { gap: 0.05rem; padding: 0.15rem; }
-        .language-button { min-width: 32px; justify-content: center; padding-inline: 0.25rem; }
-        .language-button > span:last-child { display: none; }
+        .language-switch { gap: 0.05rem; padding: 2px; }
+        .language-button { min-width: 36px; justify-content: center; gap: 0; padding-inline: 0.35rem; }
+        .language-flag { display: none; }
+        .language-button > span:last-child { display: inline; }
+        .language-button.is-active { border-color: rgb(96 165 250 / 45%); background: rgb(59 130 246 / 22%); color: #bfdbfe; }
         .page-hero { min-height: 225px; padding-block: 2.5rem; }
         .home-page .page-hero { min-height: 390px; min-height: min(440px, calc(76svh - 64px)); padding-block: 2.5rem; background-position: 58% center; }
         h1 { font-size: clamp(2.15rem, 10.5vw, 3.2rem); }

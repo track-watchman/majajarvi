@@ -3,6 +3,7 @@ import { translations } from "../data/siteContent";
 import { calendarConfig } from "../data/siteConfig";
 
 const fi = translations.fi;
+const basePath = import.meta.env.BASE_URL;
 ---
 
 <section class="section-wrap content-section" aria-labelledby="calendar-form-title">
@@ -45,6 +46,7 @@ const fi = translations.fi;
   <p class="privacy-note">
     <span data-i18n="calendar.privacyNote">{fi["calendar.privacyNote"]}</span>
     <a href="https://web3forms.com/privacy" target="_blank" rel="noopener noreferrer" data-i18n="calendar.privacyPolicy">{fi["calendar.privacyPolicy"]}</a>
+    <a href={`${basePath}legal/#privacy`} data-i18n="calendar.sitePrivacyPolicy">{fi["calendar.sitePrivacyPolicy"]}</a>
   </p>
 </section>
 

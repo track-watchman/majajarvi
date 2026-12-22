@@ -18,6 +18,19 @@ const destinations = [
     <p class="eyebrow" data-i18n="home.kicker">{fi["home.kicker"]}</p>
     <h1 id="home-title" data-i18n="home.title">{fi["home.title"]}</h1>
     <p class="page-lead" data-i18n="home.lead">{fi["home.lead"]}</p>
+
+    <div class="track-display">
+      <img class="hero-track-silhouette" src={`${basePath}images/majajarvi-track-outline.png`} alt="" aria-hidden="true" />
+      <section class="next-run" aria-labelledby="next-run-title">
+        <h2 id="next-run-title" data-i18n="home.nextRunTitle">{fi["home.nextRunTitle"]}</h2>
+        <div class="countdown" data-countdown role="timer" aria-label={fi["home.countdownLabel"]} data-i18n-aria-label="home.countdownLabel">
+          <div><span data-countdown-days>--</span><span class="countdown-unit" data-i18n="home.days">{fi["home.days"]}</span></div>
+          <div><span data-countdown-hours>--</span><span class="countdown-unit" data-i18n="home.hours">{fi["home.hours"]}</span></div>
+          <div><span data-countdown-minutes>--</span><span class="countdown-unit" data-i18n="home.minutes">{fi["home.minutes"]}</span></div>
+          <div><span data-countdown-seconds>--</span><span class="countdown-unit" data-i18n="home.seconds">{fi["home.seconds"]}</span></div>
+        </div>
+      </section>
+    </div>
   </section>
 
   <section class="section-wrap" aria-labelledby="home-pages-title">
@@ -37,6 +50,83 @@ const destinations = [
   </section>
 </SiteLayout>
 
+<script>
+  import { calendarEntries } from "../data/updates";
+
+  const countdown = document.querySelector<HTMLElement>("[data-countdown]");
+  const daysOutput = document.querySelector<HTMLElement>("[data-countdown-days]");
+  const hoursOutput = document.querySelector<HTMLElement>("[data-countdown-hours]");
+  const minutesOutput = document.querySelector<HTMLElement>("[data-countdown-minutes]");
+  const secondsOutput = document.querySelector<HTMLElement>("[data-countdown-seconds]");
+  const finnishDateTime = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Helsinki",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23"
+  });
+
+  function toFinnishDateTime(date: string, hour: number): Date {
+    const [year, month, day] = date.split("-").map(Number);
+    const desiredUtc = Date.UTC(year, month - 1, day, hour);
+    let timestamp = desiredUtc;
+
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const parts = Object.fromEntries(
+        finnishDateTime.formatToParts(new Date(timestamp))
+          .map(({ type, value }) => [type, Number(value)])
+      );
+      const observedUtc = Date.UTC(
+        parts.year,
+        parts.month - 1,
+        parts.day,
+        parts.hour,
+        parts.minute,
+        parts.second
+      );
+      timestamp += desiredUtc - observedUtc;
+    }
+
+    return new Date(timestamp);
+  }
+
+  function getUpcomingRun(now: Date) {
+    return calendarEntries
+      .filter((entry) => entry.status === "confirmed")
+      .map((entry) => {
+        const start = toFinnishDateTime(entry.date, 7);
+        return { entry, start };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null && item.start > now)
+      .sort((a, b) => a.start.getTime() - b.start.getTime())[0];
+  }
+
+  function updateClock() {
+    if (!countdown || !daysOutput || !hoursOutput || !minutesOutput || !secondsOutput) return;
+
+    const now = new Date();
+    const nextRun = getUpcomingRun(now);
+    if (!nextRun) {
+      countdown.hidden = true;
+      return;
+    }
+
+    countdown.hidden = false;
+
+    const totalSeconds = Math.max(0, Math.floor((nextRun.start.getTime() - now.getTime()) / 1000));
+    daysOutput.textContent = String(Math.floor(totalSeconds / 86_400)).padStart(2, "0");
+    hoursOutput.textContent = String(Math.floor((totalSeconds % 86_400) / 3_600)).padStart(2, "0");
+    minutesOutput.textContent = String(Math.floor((totalSeconds % 3_600) / 60)).padStart(2, "0");
+    secondsOutput.textContent = String(totalSeconds % 60).padStart(2, "0");
+  }
+
+  updateClock();
+  window.setInterval(updateClock, 1000);
+</script>
+
 <style is:global>
   .visually-hidden {
     position: absolute;
@@ -46,5 +136,60 @@ const destinations = [
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     clip-path: inset(50%);
+  }
+  .track-display {
+    position: relative;
+    container-type: inline-size;
+    width: min(760px, 100%);
+    margin: 1rem 0 1.4rem;
+  }
+  .hero-track-silhouette { display: block; width: 100%; height: auto; opacity: 0.68; pointer-events: none; }
+  .next-run {
+    position: absolute;
+    top: 73.5%;
+    left: 65%;
+    transform: translateY(-50%);
+    width: max-content;
+    max-width: 32%;
+    padding: 0;
+    background: transparent;
+    text-shadow: 0 1px 3px rgb(0 0 0 / 90%);
+  }
+  .next-run h2 { color: rgb(255 255 255 / 82%); font-size: min(0.7rem, 1.5cqw); font-weight: 500; letter-spacing: 0; }
+  .countdown { display: flex; align-items: baseline; justify-content: flex-start; gap: 1.05cqw; margin-top: 0.4cqw; }
+  .countdown > div { display: flex; align-items: baseline; gap: 0.4cqw; }
+  .countdown > div > span:first-child { color: rgb(255 255 255 / 90%); font-size: min(1.08rem, 2.3cqw); font-variant-numeric: tabular-nums; font-weight: 500; letter-spacing: -0.035em; line-height: 1; }
+  .countdown-unit { color: rgb(255 255 255 / 60%); font-size: min(0.6rem, 1.3cqw); }
+  .next-run [hidden] { display: none !important; }
+  .home-page .next-run { z-index: 1; }
+  .home-page .nav-card:nth-child(-n + 2) {
+    border-color: var(--accent-hover);
+    box-shadow: 0 0 0 1px rgb(96 165 250 / 18%);
+  }
+  .home-page .nav-card:nth-child(-n + 2):hover { border-color: #bfdbfe; }
+  @media (max-width: 520px) {
+    .track-display { display: flex; flex-direction: column; }
+    .next-run {
+      position: static;
+      align-self: center;
+      max-width: 100%;
+      margin-top: 0.35rem;
+      transform: none;
+      text-align: center;
+    }
+    .next-run h2 { font-size: 0.62rem; }
+    .countdown { justify-content: center; gap: 0.3rem; margin-top: 0.1rem; }
+    .countdown > div { gap: 0.12rem; }
+    .countdown > div > span:first-child { font-size: 0.95rem; }
+    .countdown-unit { font-size: 0.55rem; }
+    .track-display {
+      width: calc(100% + 1rem);
+      margin-block: 1rem;
+      margin-inline: -0.5rem;
+    }
+    .hero-track-silhouette { opacity: 0.78; }
+  }
+  @media (max-width: 640px) {
+    .home-page .page-hero { min-height: 0; padding-block: 2rem 2.75rem; }
   }
 </style>

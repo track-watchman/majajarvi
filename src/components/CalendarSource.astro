@@ -157,7 +157,6 @@ const hasFeed = calendarConfig.sourceMode === "feed" && Boolean(calendarConfig.f
     async function loadFeed() {
       if (!root || !status) return;
       const feedUrl = root.dataset.feedUrl;
-      const language: Language = document.documentElement.lang === "en" ? "en" : "fi";
       if (!feedUrl) return;
 
       try {
