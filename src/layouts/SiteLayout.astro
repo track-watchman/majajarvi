@@ -40,15 +40,17 @@ const fi = translations.fi;
         </a>
 
         <div class="header-actions">
-          <a
-            class="report-nav-link"
-            href={`${basePath}calendar/#calendar-report-form`}
-            aria-label={fi["calendar.navButton"]}
-            data-i18n-aria-label="calendar.navButton"
-          >
-            <span class="report-full-label" data-i18n="calendar.navButton">{fi["calendar.navButton"]}</span>
-            <span class="report-short-label" data-i18n="calendar.navShort">{fi["calendar.navShort"]}</span>
-          </a>
+          {!isHome && (
+            <a
+              class="report-nav-link"
+              href={`${basePath}calendar/#calendar-report-form`}
+              aria-label={fi["calendar.navButton"]}
+              data-i18n-aria-label="calendar.navButton"
+            >
+              <span class="report-full-label" data-i18n="calendar.navButton">{fi["calendar.navButton"]}</span>
+              <span class="report-short-label" data-i18n="calendar.navShort">{fi["calendar.navShort"]}</span>
+            </a>
+          )}
           <div class="language-switch" aria-label={fi["language.aria"]} data-i18n-aria-label="language.aria">
             <button type="button" class="language-button is-active" data-language="fi" aria-pressed="true" aria-label="Suomi">
               <svg class="language-flag" viewBox="0 0 26 18" aria-hidden="true">
@@ -511,14 +513,15 @@ const fi = translations.fi;
         .wordmark { min-width: 0; }
         .wordmark-name { max-width: 110px; font-size: 0.78rem; line-height: 1.2; }
         .header-actions { gap: 0.3rem; }
-        .report-nav-link { min-height: 42px; padding-inline: 0.55rem; font-size: 0.76rem; }
+        .report-nav-link { min-height: 44px; padding-inline: 0.55rem; font-size: 0.76rem; }
         .report-full-label { display: none; }
         .report-short-label { display: inline; }
         .language-switch { gap: 0.05rem; padding: 2px; }
-        .language-button { min-width: 36px; justify-content: center; gap: 0; padding-inline: 0.35rem; }
+        .language-button { min-width: 36px; height: 44px; min-height: 44px; justify-content: center; gap: 0; padding-inline: 0.35rem; }
         .language-flag { display: none; }
         .language-button > span:last-child { display: inline; }
         .language-button.is-active { border-color: rgb(96 165 250 / 45%); background: rgb(59 130 246 / 22%); color: #bfdbfe; }
+        .header-actions > .menu-toggle { width: 44px; height: 44px; }
         .page-hero { min-height: 225px; padding-block: 2.5rem; }
         .home-page .page-hero { min-height: 390px; min-height: min(440px, calc(76svh - 64px)); padding-block: 2.5rem; background-position: 58% center; }
         h1 { font-size: clamp(2.15rem, 10.5vw, 3.2rem); }

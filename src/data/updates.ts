@@ -107,7 +107,7 @@ export const calendarEntries: CalendarEntry[] = [
       fi: "Keskisuomalaisen mukaan testirata otetaan käyttöön tammikuun alkupuolella, ja TGR-WRT:n projektipäällikkö arvioi ajojen alkavan todennäköisesti viikolla 2. Tämä on ennakkoarvio, ei vahvistus päivittäisistä ajoista.",
       en: "Keskisuomalainen reports that the test track is expected to open in early January, and the TGR-WRT project manager says driving will probably begin in week 2. This is a forecast, not confirmation of daily activity."
     },
-    sourceUrl: "https://www.ksml.fi/"
+    sourceUrl: "https://www.instagram.com/share/F9RLbF_w5"
   },
   { date: "2027-01-21", endDate: "2027-01-24", status: "estimate", title: { fi: "Rallye Monte-Carlo (WRC)", en: "Rallye Monte-Carlo (WRC)" }, note: wrcScheduleNote, sourceUrl: wrcCalendarUrl },
   { date: "2027-02-18", endDate: "2027-02-21", status: "estimate", title: { fi: "Rally Sweden (WRC)", en: "Rally Sweden (WRC)" }, note: wrcScheduleNote, sourceUrl: wrcCalendarUrl },

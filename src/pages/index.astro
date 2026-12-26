@@ -18,6 +18,14 @@ const destinations = [
     <p class="eyebrow" data-i18n="home.kicker">{fi["home.kicker"]}</p>
     <h1 id="home-title" data-i18n="home.title">{fi["home.title"]}</h1>
     <p class="page-lead" data-i18n="home.lead">{fi["home.lead"]}</p>
+    <a
+      class="report-nav-link home-report-link"
+      href={`${basePath}calendar/#calendar-report-form`}
+      aria-label={fi["calendar.navButton"]}
+      data-i18n-aria-label="calendar.navButton"
+    >
+      <span data-i18n="calendar.navButton">{fi["calendar.navButton"]}</span>
+    </a>
 
     <div class="track-display">
       <img class="hero-track-silhouette" src={`${basePath}images/majajarvi-track-outline.png`} alt="" aria-hidden="true" />
@@ -144,6 +152,32 @@ const destinations = [
     margin: 1rem 0 1.4rem;
   }
   .hero-track-silhouette { display: block; width: 100%; height: auto; opacity: 0.68; pointer-events: none; }
+  .home-report-link {
+    align-self: flex-start;
+    margin-top: 1.2rem;
+    border-color: #60a5fa;
+    background: linear-gradient(115deg, #3b82f6, #2563eb 58%, #1d4ed8);
+    box-shadow: 0 4px 14px rgb(37 99 235 / 24%);
+    transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    animation: home-report-pulse 4.8s ease-in-out infinite;
+  }
+  .home-report-link > span::after {
+    display: inline-block;
+    margin-left: 0.55rem;
+    content: "→";
+    transition: transform 180ms ease;
+  }
+  .home-report-link:hover, .home-report-link:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 20px rgb(37 99 235 / 34%);
+    animation-play-state: paused;
+  }
+  .home-report-link:hover > span::after, .home-report-link:focus-visible > span::after { transform: translateX(3px); }
+  .home-report-link:active { transform: translateY(0) scale(0.98); }
+  @keyframes home-report-pulse {
+    0%, 100% { box-shadow: 0 4px 14px rgb(37 99 235 / 20%); }
+    50% { box-shadow: 0 5px 17px rgb(59 130 246 / 31%); }
+  }
   .next-run {
     position: absolute;
     top: 73.5%;
@@ -183,13 +217,17 @@ const destinations = [
     .countdown > div > span:first-child { font-size: 0.95rem; }
     .countdown-unit { font-size: 0.55rem; }
     .track-display {
-      width: calc(100% + 1rem);
+      width: 100%;
       margin-block: 1rem;
-      margin-inline: -0.5rem;
+      margin-inline: 0;
     }
     .hero-track-silhouette { opacity: 0.78; }
   }
   @media (max-width: 640px) {
     .home-page .page-hero { min-height: 0; padding-block: 2rem 2.75rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .home-report-link { animation: none; transition: none; }
+    .home-report-link > span::after { transition: none; }
   }
 </style>
